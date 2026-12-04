@@ -1,0 +1,2305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PAMASKO CATCHER 3D // Pinoy Christmas Arcade</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@700;900&display=swap');
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      font-family: 'Inter', sans-serif;
+      background: #061510;
+      color: #f8fafc;
+    }
+
+    .font-cute { font-family: 'Fredoka', 'Inter', sans-serif; }
+    .font-jp { font-family: 'Noto Sans JP', sans-serif; }
+
+    /* Frosted Pinoy Christmas Glassmorphism */
+    .glass-bar {
+      background: rgba(9, 34, 24, 0.86);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1.5px solid rgba(250, 204, 21, 0.42);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    .glass-card {
+      background: rgba(12, 38, 28, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(250, 204, 21, 0.30);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    /* Bottom Christmas Arcade Control Deck */
+    .control-deck {
+      background: linear-gradient(180deg, rgba(16, 48, 34, 0.95) 0%, rgba(7, 22, 16, 0.98) 100%);
+      border-top: 1.5px solid rgba(250, 204, 21, 0.38);
+      box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.75);
+      touch-action: none;
+    }
+
+    /* Single Round 360° Japanese Arcade Ball-Top Joystick */
+    .stick-base {
+      background: radial-gradient(circle at 50% 42%, #1d1738 0%, #0d0a1e 72%, #070512 100%);
+      border: 2px solid rgba(125, 211, 252, 0.42);
+      box-shadow:
+        0 6px 18px rgba(0, 0, 0, 0.75),
+        inset 0 4px 14px rgba(0, 0, 0, 0.9),
+        0 0 18px rgba(56, 189, 248, 0.18);
+      touch-action: none;
+    }
+    .stick-base.active {
+      border-color: #38bdf8;
+      box-shadow:
+        0 6px 18px rgba(0, 0, 0, 0.75),
+        inset 0 4px 14px rgba(0, 0, 0, 0.9),
+        0 0 24px rgba(56, 189, 248, 0.45);
+    }
+    .stick-washer {
+      background: radial-gradient(circle, #06050e 0%, #16122b 85%, rgba(255, 255, 255, 0.08) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .stick-shaft {
+      background: linear-gradient(90deg, #64748b 0%, #f8fafc 48%, #475569 100%);
+      transform-origin: 50% 100%;
+      pointer-events: none;
+    }
+    .stick-knob {
+      background: radial-gradient(circle at 34% 28%, #ff9ecd 0%, #ec4899 52%, #9d174d 100%);
+      border: 2px solid #fbcfe8;
+      box-shadow:
+        0 8px 16px rgba(0, 0, 0, 0.65),
+        0 0 16px rgba(236, 72, 153, 0.55),
+        inset 0 3px 6px rgba(255, 255, 255, 0.75);
+      pointer-events: none;
+    }
+
+    /* Glowing Fiesta Red-Gold DROP Arcade Push-Button */
+    .drop-btn {
+      background: radial-gradient(circle at 35% 28%, #fb7185 0%, #e11d48 55%, #9f1239 100%);
+      border: 3px solid #fde047;
+      box-shadow:
+        0 6px 0 #701a2e,
+        0 12px 26px rgba(225, 29, 72, 0.58),
+        inset 0 3px 6px rgba(255, 255, 255, 0.72);
+      transition: transform 0.07s ease, box-shadow 0.07s ease;
+      touch-action: none;
+    }
+    .drop-btn:active, .drop-btn.pressed {
+      transform: translateY(5px);
+      box-shadow:
+        0 1px 0 #701a2e,
+        0 4px 12px rgba(225, 29, 72, 0.45),
+        inset 0 2px 4px rgba(255, 255, 255, 0.4);
+    }
+    .drop-btn.stop-mode {
+      background: radial-gradient(circle at 35% 28%, #fde047 0%, #f59e0b 55%, #b45309 100%);
+      border-color: #fef9c3;
+      box-shadow:
+        0 6px 0 #78350f,
+        0 12px 26px rgba(245, 158, 11, 0.6),
+        inset 0 3px 6px rgba(255, 255, 255, 0.75);
+    }
+
+    /* Camera View Pills */
+    .cam-pill {
+      background: rgba(15, 14, 32, 0.72);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      transition: all 0.15s ease;
+    }
+    .cam-pill.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.35), rgba(236, 72, 153, 0.35));
+      border-color: #38bdf8;
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.4);
+    }
+
+    /* Digital Arcade LED Timer */
+    .led-timer {
+      font-variant-numeric: tabular-nums;
+      background: rgba(8, 7, 18, 0.88);
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      transition: color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .led-timer.warn {
+      border-color: rgba(251, 191, 36, 0.75);
+      color: #fde047;
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.38);
+    }
+    @keyframes timerPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    .led-timer.danger {
+      border-color: rgba(244, 63, 94, 0.9);
+      color: #fb7185;
+      box-shadow: 0 0 24px rgba(244, 63, 94, 0.65);
+      animation: timerPulse 0.45s ease-in-out infinite;
+    }
+
+    /* Floating Popups & Animations */
+    @keyframes floatUpFade {
+      0% { transform: translate(-50%, 6px) scale(0.85); opacity: 0; }
+      18% { transform: translate(-50%, -10px) scale(1.08); opacity: 1; }
+      100% { transform: translate(-50%, -56px) scale(0.96); opacity: 0; }
+    }
+    .float-badge {
+      position: fixed;
+      z-index: 80;
+      pointer-events: none;
+      animation: floatUpFade 1.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.86) translateY(16px); opacity: 0; }
+      75% { transform: scale(1.02) translateY(-2px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .anim-pop { animation: popIn 0.3s cubic-bezier(0.2, 0.9, 0.3, 1) forwards; }
+
+    #threeContainer canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="flex flex-col h-dvh w-screen overflow-hidden">
+
+  <!-- ==================== TOP FROSTED-GLASS CHRISTMAS HUD HEADER ==================== -->
+  <header class="glass-bar flex items-center justify-between px-2.5 sm:px-4 py-2 shrink-0 z-30 gap-1.5">
+    <!-- Brand -->
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-red-600 via-emerald-600 to-amber-400 flex items-center justify-center shadow-lg shrink-0 text-sm font-black text-white border border-yellow-300/70">
+        🎄
+      </div>
+      <div class="leading-tight min-w-0">
+        <div class="flex items-center gap-1.5">
+          <h1 class="font-cute text-xs sm:text-sm font-bold tracking-wide text-amber-100 truncate">PAMASKO CATCHER 3D</h1>
+          <span class="hidden md:inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-500/25 text-amber-200 border border-amber-300/45">
+            Maligayang Pasko! 🎅❄️
+          </span>
+        </div>
+        <div class="text-[10px] text-emerald-200/85 font-medium hidden sm:block">Pinoy Christmas Perya • Unli Pamasko Play ₱</div>
+      </div>
+    </div>
+
+    <!-- Unli Play Badge + Shelf + Cash Total + Theme + Christmas BGM + Mute -->
+    <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+      <div class="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-red-600/30 to-amber-500/25 border border-amber-400/50 text-[10px] sm:text-xs font-extrabold text-amber-200">
+        <span>❄️</span>
+        <span class="uppercase tracking-wider">UNLI</span>
+      </div>
+
+      <button id="btnShelf" class="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-[11px] font-bold text-amber-100 active:scale-95 transition">
+        <span>🎁</span>
+        <span id="hudShelfCount" class="tabular-nums">0/4</span>
+      </button>
+
+      <button id="btnVouchers" class="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500/30 to-teal-500/30 hover:from-emerald-500/40 hover:to-teal-500/40 border border-emerald-400/45 text-[11px] font-bold text-emerald-100 active:scale-95 transition">
+        <span>💵</span>
+        <span id="hudCashTotal" class="font-black text-emerald-300 tabular-nums">₱0</span>
+      </button>
+
+      <button id="btnTheme" title="Switch Christmas Theme" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 flex items-center justify-center text-xs active:scale-95 transition">
+        🎨
+      </button>
+
+      <button id="btnBgm" title="Toggle Jingle Bells Music" class="w-8 h-8 rounded-xl bg-red-500/30 hover:bg-red-500/40 border border-amber-300/45 flex items-center justify-center text-xs active:scale-95 transition">
+        🎵
+      </button>
+
+      <button id="btnMute" title="Toggle All Sound" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 flex items-center justify-center text-xs active:scale-95 transition">
+        🔊
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== CENTER: FULL-BLEED 3D THREE.JS VIEWPORT ==================== -->
+  <main class="relative flex-1 min-h-0 w-full overflow-hidden bg-[#070612]">
+    <div id="threeContainer" class="absolute inset-0 w-full h-full"></div>
+
+    <!-- Confetti Overlay Canvas -->
+    <canvas id="fxCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-20"></canvas>
+
+    <!-- Floating Camera View Pills (Front / Side / Corner) + 10s Digital LED Timer -->
+    <div class="absolute top-2.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
+      <div class="flex items-center gap-1">
+        <button data-cam="front" class="cam-pill active px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-bold text-slate-200 cursor-pointer">FRONT</button>
+        <button data-cam="side" class="cam-pill px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-bold text-slate-200 cursor-pointer">SIDE</button>
+        <button data-cam="corner" class="cam-pill px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-bold text-slate-200 cursor-pointer">CORNER</button>
+      </div>
+      <div id="hudTimer" class="led-timer px-3 py-1 rounded-full font-mono font-black text-xs sm:text-sm text-sky-300 tracking-wider">
+        10.0s
+      </div>
+    </div>
+
+    <!-- Subtle Drag-to-Peek Hint -->
+    <div class="absolute top-2.5 right-2.5 z-20 pointer-events-none hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-md border border-white/10 text-[10px] font-medium text-slate-300">
+      <span>👆</span><span>Drag glass to peek</span>
+    </div>
+  </main>
+
+  <!-- ==================== BOTTOM ERGONOMIC ARCADE CONTROL DECK ==================== -->
+  <footer class="control-deck shrink-0 z-30 px-3 sm:px-6 py-2.5 sm:py-3">
+    <div class="max-w-xl mx-auto flex items-center justify-between gap-3">
+      <!-- LEFT: Single Round 360° Arcade Ball-Top Stick -->
+      <div id="joystickBase" aria-label="360 Arcade Joystick" class="stick-base relative w-[114px] h-[114px] sm:w-[124px] sm:h-[124px] rounded-full flex items-center justify-center shrink-0 cursor-grab active:cursor-grabbing">
+        <!-- Inner Dust Washer -->
+        <div class="stick-washer w-12 h-12 sm:w-14 sm:h-14 rounded-full pointer-events-none"></div>
+        <!-- Chrome Lever Shaft -->
+        <div id="joystickShaft" class="stick-shaft absolute left-1/2 bottom-1/2 -translate-x-1/2 w-2.5 h-0 rounded-full"></div>
+        <!-- Glossy Ball-Top Knob -->
+        <div id="joystickKnob" class="stick-knob absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 sm:w-14 sm:h-14 rounded-full"></div>
+      </div>
+
+      <!-- CENTER: Desktop Keyboard & Pamasko Tip -->
+      <div class="hidden sm:flex flex-col items-center text-center px-2 flex-1">
+        <div class="text-[11px] font-bold text-amber-200">🎄 Pinoy Pamasko 3D Pera Crane</div>
+        <div class="text-[10px] text-emerald-100/80 mt-0.5 leading-snug"><span class="text-white font-semibold">Stick / WASD</span> (Unli Try • 10s) • <span class="text-amber-300 font-semibold">Space</span> Drop &amp; 2nd-Tap Stop<br/>Press <span class="text-rose-300 font-semibold">G</span> para mag-Alog (1×/try)</div>
+      </div>
+
+      <!-- RIGHT: Cabinet Nudge + Restock Icon + Clean Glowing DROP Arcade Button -->
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <button id="btnNudge" title="Alog Glass (1× per Try)" class="relative w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/45 flex flex-col items-center justify-center text-amber-200 active:scale-95 transition cursor-pointer">
+          <span class="text-base leading-none">🫨</span>
+          <span class="text-[8px] font-bold uppercase tracking-wider mt-0.5">Alog</span>
+          <span id="nudgeBadge" class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-amber-400 text-slate-950 text-[9px] font-black flex items-center justify-center shadow">1</span>
+        </button>
+
+        <button id="btnRestock" title="Ayos at Halo ng Pera" class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 flex flex-col items-center justify-center text-slate-200 active:scale-95 transition cursor-pointer">
+          <span class="text-base leading-none">🔄</span>
+          <span class="text-[8px] font-bold uppercase tracking-wider mt-0.5 text-slate-300">Halo</span>
+        </button>
+
+        <button id="btnDrop" class="drop-btn w-[84px] h-[84px] sm:w-[92px] sm:h-[92px] rounded-full flex items-center justify-center text-white cursor-pointer">
+          <span id="dropBtnLabel" class="font-cute text-lg sm:text-xl font-bold leading-none tracking-wider drop-shadow">DROP</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== PAMASKO CHRISTMAS START SCREEN ==================== -->
+  <div id="welcomeModal" class="fixed inset-0 z-50 bg-black/82 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="anim-pop glass-card rounded-[32px] max-w-sm w-full p-6 border-2 border-amber-400/60 text-center relative overflow-hidden">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-red-600/45 via-emerald-600/45 to-amber-500/45 border border-amber-300/55 text-amber-200 text-[10px] font-extrabold uppercase tracking-widest mb-3">
+        <span>🎄</span><span>Maligayang Pasko Arcade</span><span>❄️</span>
+      </div>
+
+      <h2 class="font-cute text-2xl sm:text-3xl font-bold text-white mb-1">
+        Pamasko Pera Crane! 🎅
+      </h2>
+      <p class="text-xs sm:text-sm text-emerald-100/90 leading-relaxed mb-4">
+        May <strong class="text-amber-300">90 paper bills</strong> sa loob (45× ₱50, 30× ₱100, 10× ₱500, at 5× ₱1,000)! <strong class="text-white">Unli tries</strong>—manghuli na ng Pamasko mo!
+      </p>
+
+      <div class="grid grid-cols-3 gap-2 mb-5 text-center">
+        <div class="p-2.5 rounded-2xl bg-white/[0.06] border border-white/10">
+          <div class="text-lg mb-0.5">❄️</div>
+          <div class="text-[10px] font-bold text-sky-300">Unli Tries</div>
+          <div class="text-[9px] text-slate-300">No Code Needed</div>
+        </div>
+        <div class="p-2.5 rounded-2xl bg-white/[0.06] border border-white/10">
+          <div class="text-lg mb-0.5">⏬</div>
+          <div class="text-[10px] font-bold text-rose-300">2nd-Tap Stop</div>
+          <div class="text-[9px] text-slate-300">Tiyempo sa papel</div>
+        </div>
+        <div class="p-2.5 rounded-2xl bg-white/[0.06] border border-white/10">
+          <div class="text-lg mb-0.5">🎁</div>
+          <div class="text-[10px] font-bold text-amber-300">5× ₱1,000</div>
+          <div class="text-[9px] text-slate-300">10× ₱500 Bills!</div>
+        </div>
+      </div>
+
+      <button id="btnStartPlay" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-red-600 via-emerald-600 to-amber-500 hover:brightness-110 text-white font-cute font-bold text-base shadow-[0_10px_28px_rgba(220,38,38,0.5)] active:scale-95 transition">
+        Laro Na! Unli Pamasko 🎄
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== PAMASKO CASH WIN MODAL ==================== -->
+  <div id="winModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="anim-pop bg-gradient-to-b from-[#fffbeb] to-[#fee2e2] text-red-950 rounded-[32px] max-w-sm w-full p-6 border-4 border-amber-400 shadow-[0_24px_64px_rgba(250,204,21,0.45)] text-center">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-red-600 via-emerald-600 to-amber-500 text-white text-[11px] font-extrabold uppercase tracking-wider shadow-sm mb-3">
+        <span>🎄</span><span>MALIGAYANG PASKO!</span><span>💸</span>
+      </div>
+
+      <div id="winEmoji" class="text-6xl my-2 drop-shadow-md">💵</div>
+      <h3 id="winTitle" class="font-cute text-2xl font-bold text-red-950 mb-1 leading-snug">Congrats! Nanalo ka ng ₱50 Pesos!</h3>
+
+      <div class="my-3 px-3.5 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-100 to-amber-100 border-2 border-emerald-500 text-emerald-950 font-extrabold text-xs sm:text-sm shadow-sm">
+        🎁 <span id="winSub">₱50 Pamasko Cash Prize</span>
+      </div>
+
+      <p id="winGreeting" class="text-xs sm:text-sm text-red-900/90 font-medium leading-relaxed mb-5">
+        Maligayang Pasko! Dagdag sa Pamasko mo ngayong Pasko! 🎅❄️
+      </p>
+
+      <button id="btnClaimWin" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-red-600 to-emerald-600 hover:brightness-105 text-white font-cute font-bold text-base shadow-lg active:scale-95 transition">
+        Kunin ang Pamasko! 🎄
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== PAMASKO COLLECTION SHELF MODAL ==================== -->
+  <div id="shelfModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="anim-pop glass-card rounded-3xl max-w-md w-full p-5 sm:p-6 border border-amber-400/45">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
+        <div>
+          <h3 class="font-cute text-xl font-bold text-white">🎁 Pamasko Koleksyon</h3>
+          <p class="text-[11px] text-amber-200/85">Mga nahuling Philippine Peso bills ngayong Pasko!</p>
+        </div>
+        <button id="btnCloseShelf" class="w-8 h-8 rounded-full bg-white/10 text-white font-bold">✕</button>
+      </div>
+      <div id="shelfGrid" class="grid grid-cols-2 gap-2.5 mb-4"></div>
+      <button id="btnCloseShelf2" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-slate-200">Balik sa Laro</button>
+    </div>
+  </div>
+
+  <!-- ==================== PAMASKO RECEIPT MODAL ==================== -->
+  <div id="voucherModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="anim-pop bg-[#fffdf5] text-red-950 rounded-[28px] max-w-md w-full p-5 sm:p-6 border-4 border-amber-400 shadow-2xl flex flex-col max-h-[85dvh]">
+      <div class="text-center border-b-2 border-dashed border-amber-300 pb-3 mb-3">
+        <div class="text-[10px] font-extrabold uppercase tracking-widest text-red-600">🎄 Opisyal na Resibo ng Pamasko</div>
+        <h3 class="font-cute text-2xl font-bold text-red-950">💵 Pamasko Winnings</h3>
+        <p class="text-[11px] text-red-700/80">I-save o screenshot ang total na napanalunan mong Pamasko!</p>
+      </div>
+      <div id="voucherList" class="flex-1 overflow-y-auto space-y-2 pr-1 my-1"></div>
+      <div class="mt-2 px-3.5 py-2.5 rounded-2xl bg-emerald-100 border-2 border-emerald-400 flex items-center justify-between">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-950">Total Pamasko</span>
+        <span id="rcptGrandTotal" class="font-cute text-xl font-bold text-emerald-700 tabular-nums">₱0</span>
+      </div>
+      <div class="border-t-2 border-dashed border-amber-300 pt-3 mt-3 flex flex-col gap-2">
+        <button id="btnDownloadReceipt" class="w-full py-3 rounded-xl bg-gradient-to-r from-red-600 via-emerald-600 to-amber-500 hover:brightness-105 text-white font-cute font-bold text-sm shadow-md active:scale-95 transition flex items-center justify-center gap-1.5">
+          <span>📸</span><span>Save Pamasko Receipt PNG</span>
+        </button>
+        <button id="btnCloseVouchers" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-100 font-bold text-xs uppercase tracking-wider active:scale-95">
+          Balik sa Pera Crane
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 3D THREE.JS GAME ENGINE & CHRISTMAS AUDIO ==================== -->
+  <script>
+    (() => {
+      // =========================================================
+      // 1. PROCEDURAL WEB AUDIO FOLEY, JINGLE BELLS BGM & HAPTICS
+      // =========================================================
+      class ArcadeAudio {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+          this.bgmOn = true;
+          this.servoOsc = null;
+          this.servoGain = null;
+          this.bgmTimer = null;
+          this.bgmStep = 0;
+        }
+        init() {
+          if (this.ctx) {
+            if (this.ctx.state === 'suspended') this.ctx.resume();
+            return;
+          }
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          this.ctx = new AC();
+
+          this.servoOsc = this.ctx.createOscillator();
+          this.servoOsc.type = 'sawtooth';
+          this.servoOsc.frequency.value = 145;
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.value = 420;
+          this.servoGain = this.ctx.createGain();
+          this.servoGain.gain.value = 0.0001;
+          this.servoOsc.connect(filter);
+          filter.connect(this.servoGain);
+          this.servoGain.connect(this.ctx.destination);
+          this.servoOsc.start();
+
+          // Cheerful Christmas Music-Box Loop ("Jingle Bells" Chorus)
+          const C5 = 523.25, D5 = 587.33, E5 = 659.25, F5 = 698.46, G5 = 783.99;
+          const C4 = 261.63, F4 = 349.23, G4 = 392.00;
+          const melody = [
+            // Jingle bells, jingle bells
+            [E5, C4], [0, 0], [E5, 0], [0, 0], [E5, G4], [0, 0], [0, 0], [0, 0],
+            [E5, C4], [0, 0], [E5, 0], [0, 0], [E5, G4], [0, 0], [0, 0], [0, 0],
+            // Jingle all the way!
+            [E5, C4], [0, 0], [G5, 0], [0, 0], [C5, G4], [0, 0], [D5, 0], [0, 0],
+            [E5, C4], [0, 0], [0, 0], [0, 0], [0, G4], [0, 0], [0, 0], [0, 0],
+            // Oh what fun it is to ride
+            [F5, F4], [0, 0], [F5, 0], [0, 0], [F5, C4], [0, 0], [F5, 0], [0, 0],
+            [F5, C4], [0, 0], [E5, 0], [0, 0], [E5, G4], [0, 0], [E5, 0], [E5, 0],
+            // In a one-horse open sleigh!
+            [E5, G4], [0, 0], [D5, 0], [0, 0], [D5, G4], [0, 0], [E5, 0], [0, 0],
+            [D5, G4], [0, 0], [0, 0], [0, 0], [G5, G4], [0, 0], [0, 0], [0, 0],
+            // Jingle bells, jingle bells
+            [E5, C4], [0, 0], [E5, 0], [0, 0], [E5, G4], [0, 0], [0, 0], [0, 0],
+            [E5, C4], [0, 0], [E5, 0], [0, 0], [E5, G4], [0, 0], [0, 0], [0, 0],
+            // Jingle all the way!
+            [E5, C4], [0, 0], [G5, 0], [0, 0], [C5, G4], [0, 0], [D5, 0], [0, 0],
+            [E5, C4], [0, 0], [0, 0], [0, 0], [0, G4], [0, 0], [0, 0], [0, 0],
+            // Oh what fun it is to ride
+            [F5, F4], [0, 0], [F5, 0], [0, 0], [F5, C4], [0, 0], [F5, 0], [0, 0],
+            [F5, C4], [0, 0], [E5, 0], [0, 0], [E5, G4], [0, 0], [E5, 0], [E5, 0],
+            // In a one-horse open sleigh!
+            [G5, G4], [0, 0], [G5, 0], [0, 0], [F5, G4], [0, 0], [D5, 0], [0, 0],
+            [C5, C4], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]
+          ];
+          this.bgmTimer = setInterval(() => {
+            if (this.muted || !this.bgmOn || !this.ctx || this.ctx.state !== 'running') return;
+            const [lead, bass] = melody[this.bgmStep % melody.length];
+            this.bgmStep++;
+            if (lead) {
+              this.tone(lead, 'sine', 0.34, 0.028);
+              this.tone(lead * 2, 'triangle', 0.14, 0.008);
+            }
+            if (bass) {
+              this.tone(bass, 'triangle', 0.38, 0.016);
+            }
+          }, 175);
+        }
+        vibe(ms) {
+          try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) {}
+        }
+        setServo(active, freq = 150) {
+          if (!this.ctx || !this.servoGain) return;
+          const t = this.ctx.currentTime;
+          if (this.muted || !active) {
+            this.servoGain.gain.setTargetAtTime(0.0001, t, 0.06);
+          } else {
+            this.servoOsc.frequency.setTargetAtTime(freq, t, 0.06);
+            this.servoGain.gain.setTargetAtTime(0.025, t, 0.06);
+          }
+        }
+        tone(f1, type, dur, vol = 0.09, f2 = null) {
+          if (this.muted || !this.ctx) return;
+          const o = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          o.type = type;
+          o.frequency.setValueAtTime(f1, this.ctx.currentTime);
+          if (f2) o.frequency.exponentialRampToValueAtTime(f2, this.ctx.currentTime + dur);
+          g.gain.setValueAtTime(vol, this.ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.0008, this.ctx.currentTime + dur);
+          o.connect(g);
+          g.connect(this.ctx.destination);
+          o.start();
+          o.stop(this.ctx.currentTime + dur);
+        }
+        btnBeep() { this.tone(680, 'sine', 0.07, 0.08, 920); this.vibe(14); }
+        coinClink() {
+          this.tone(1318.5, 'sine', 0.1, 0.11);
+          setTimeout(() => this.tone(1975.5, 'sine', 0.24, 0.12), 65);
+          this.vibe(24);
+        }
+        clampSnap() { this.tone(240, 'triangle', 0.09, 0.12, 110); this.vibe(22); }
+        glassNudge() { this.tone(110, 'sawtooth', 0.18, 0.14, 58); this.vibe([35, 30, 45]); }
+        thud() { this.tone(135, 'sine', 0.08, 0.08, 65); }
+        heartbeat(high) { this.tone(high ? 195 : 155, 'sine', 0.09, 0.08, 95); }
+        slipSwoosh() { this.tone(540, 'sine', 0.24, 0.1, 180); this.vibe([25, 40, 25]); }
+        timerBeep(urgent) { this.tone(urgent ? 987.77 : 740, 'triangle', 0.08, urgent ? 0.11 : 0.06); }
+        winFanfare() {
+          [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+            setTimeout(() => this.tone(f, 'triangle', 0.26, 0.13), i * 85);
+          });
+          this.vibe([40, 40, 80]);
+        }
+        flapSwing() {
+          this.tone(190, 'triangle', 0.11, 0.08, 115);
+        }
+      }
+      const sfx = new ArcadeAudio();
+
+      // =========================================================
+      // 2. PHILIPPINE PESO PAMASKO CATALOG & CHRISTMAS THEMES
+      // =========================================================
+      const STORAGE_KEY = 'pamasko_catcher_3d_v1';
+
+      // 90 single paper bills total: 45× ₱50, 30× ₱100, 10× ₱500, 5× ₱1,000
+      const PAMASKO_PRIZES = [
+        {
+          id: 'php50', amount: 50, spawnCount: 45, emoji: '🎄', name: '₱50 Pesos',
+          radius: 0.34, height: 0.08, slickness: 0.72,
+          congrats: 'Congrats! Nanalo ka ng ₱50 Pesos!',
+          sub: '₱50 Pamasko Cash Prize',
+          greeting: 'Maligayang Pasko! May aginaldo kang ₱50 Pesos! 🎄💵'
+        },
+        {
+          id: 'php100', amount: 100, spawnCount: 30, emoji: '🎅', name: '₱100 Pesos',
+          radius: 0.34, height: 0.08, slickness: 0.78,
+          congrats: 'Congrats! Nanalo ka ng ₱100 Pesos!',
+          sub: '₱100 Pamasko Cash Prize',
+          greeting: 'Ho Ho Ho! Ang galing mo, may ₱100 Pesos na Pamasko ka! 🎅✨'
+        },
+        {
+          id: 'php500', amount: 500, spawnCount: 10, emoji: '⭐', name: '₱500 Pesos',
+          radius: 0.34, height: 0.08, slickness: 0.86,
+          congrats: 'Congrats! Nanalo ka ng ₱500 Pesos!',
+          sub: '₱500 Big Pamasko Cash Prize',
+          greeting: 'GRABE!! Malaking Pamasko — nanalo ka ng ₱500 Pesos! ⭐🎁'
+        },
+        {
+          id: 'php1000', amount: 1000, spawnCount: 5, emoji: '🎁', name: '₱1,000 Pesos',
+          isRare: true, radius: 0.33, height: 0.08, slickness: 0.92,
+          congrats: 'JACKPOT! Congrats, nanalo ka ng ₱1,000 Pesos!',
+          sub: '₱1,000 Grand Pamasko Jackpot!',
+          greeting: 'MERRY CHRISTMAS JACKPOT!! Nahuli mo ang ₱1,000 Pesos bill! 🎁❄️💙'
+        }
+      ];
+
+      const CABINET_THEMES = {
+        pasko:  { label: 'Pasko Classic 🎄',   frame: 0x0f3b28, trim: 0xfacc15, rim1: 0xdc2626, rim2: 0x34d399, bg: 0x061510 },
+        santa:  { label: 'Santa Crimson 🎅',   frame: 0x5c111e, trim: 0xfde047, rim1: 0xfbbf24, rim2: 0x38bdf8, bg: 0x16060a },
+        winter: { label: 'White Christmas ❄️', frame: 0x162b4d, trim: 0xe0f2fe, rim1: 0x38bdf8, rim2: 0xef4444, bg: 0x07101e }
+      };
+      const THEME_ORDER = ['pasko', 'santa', 'winter'];
+
+      function loadSavedState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          return JSON.parse(raw);
+        } catch (_) {
+          return null;
+        }
+      }
+
+      const saved = loadSavedState();
+
+      const game = {
+        unlockedIds: new Set((saved && saved.unlockedIds) || []),
+        wonCounts: (saved && saved.wonCounts) || {},
+        prizes: PAMASKO_PRIZES.map(def => ({ ...def })),
+        theme: (saved && CABINET_THEMES[saved.theme]) ? saved.theme : 'pasko',
+        items: [],
+        jackpotHalos: [],
+        chuteFlapAngle: 0,
+        chuteFlapTimer: 0,
+        lightShowTimer: 0,
+        cameraPreset: 'front',
+        dragYaw: 0,
+        dragPitch: 0,
+        nudgeShake: 0,
+        input: { up: false, down: false, left: false, right: false, stick: { active: false, pointerId: null, x: 0, z: 0 } },
+        claw: {
+          x: -1.15,
+          y: 2.95,
+          z: 0.85,
+          vx: 0,
+          vz: 0,
+          angleX: 0,
+          angleZ: 0,
+          angVelX: 0,
+          angVelZ: 0,
+          open: 0.48,
+          targetOpen: 0.48,
+          phase: 'IDLE_LOCKED',
+          timeLeft: 10.0,
+          lastBeepSec: 11,
+          nudgeUsedThisTurn: false,
+          rimBonus: false,
+          grabbedItem: null,
+          slipAtY: null,
+          slipAtX: null,
+          beatTimer: 0
+        }
+      };
+
+      function saveGameState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            unlockedIds: Array.from(game.unlockedIds),
+            wonCounts: game.wonCounts,
+            theme: game.theme
+          }));
+        } catch (_) {}
+      }
+
+      // =========================================================
+      // 3. AUTHENTIC PHILIPPINE PESO BANKNOTE TEXTURES
+      // =========================================================
+      function makeCanvasTex(w, h, drawFn, repeatX = 1, repeatY = 1) {
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext('2d');
+        drawFn(ctx, w, h);
+        const tex = new THREE.CanvasTexture(c);
+        if (repeatX !== 1 || repeatY !== 1) {
+          tex.wrapS = THREE.RepeatWrapping;
+          tex.wrapT = THREE.RepeatWrapping;
+          tex.repeat.set(repeatX, repeatY);
+        }
+        return tex;
+      }
+
+      function makePesoBillTex({ c1, c2, accent, valueText, wordText, subText }) {
+        return makeCanvasTex(512, 256, (ctx, w, h) => {
+          // Outer cream security border
+          ctx.fillStyle = '#faf8f2';
+          ctx.fillRect(0, 0, w, h);
+
+          // Main banknote gradient body
+          const grad = ctx.createLinearGradient(16, 16, w - 16, h - 16);
+          grad.addColorStop(0, c1);
+          grad.addColorStop(0.55, c2);
+          grad.addColorStop(1, c1);
+          ctx.fillStyle = grad;
+          ctx.fillRect(14, 14, w - 28, h - 28);
+
+          // Guilloche security rings
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+          ctx.lineWidth = 2;
+          for (let r = 28; r <= 88; r += 15) {
+            ctx.beginPath();
+            ctx.arc(w * 0.28, h * 0.54, r, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // Inner fine frame
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(22, 22, w - 44, h - 44);
+
+          // Republic header
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 15px sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText('REPUBLIKA NG PILIPINAS', 34, 46);
+
+          ctx.fillStyle = accent;
+          ctx.font = '700 12px sans-serif';
+          ctx.fillText(wordText, 34, 65);
+
+          // Right watermark emblem circle
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+          ctx.beginPath();
+          ctx.arc(w * 0.78, h * 0.52, 54, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = accent;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '900 14px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(subText, w * 0.78, h * 0.54);
+
+          // Prominent Corner & Center Peso Value
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'right';
+          ctx.font = '900 32px sans-serif';
+          ctx.fillText(valueText, w - 32, 54);
+
+          ctx.textAlign = 'left';
+          ctx.font = '900 54px sans-serif';
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+          ctx.fillText(`₱${valueText}`, 36, h - 34);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(`₱${valueText}`, 33, h - 37);
+        });
+      }
+
+      const textures = {
+        php50: makePesoBillTex({
+          c1: '#be123c', c2: '#f43f5e', accent: '#fecdd3',
+          valueText: '50', wordText: 'LIMAMPUNG PISO', subText: 'TAAL LAKE'
+        }),
+        php100: makePesoBillTex({
+          c1: '#5b21b6', c2: '#8b5cf6', accent: '#ede9fe',
+          valueText: '100', wordText: 'SANDAANG PISO', subText: 'MAYON'
+        }),
+        php500: makePesoBillTex({
+          c1: '#b45309', c2: '#eab308', accent: '#fef9c3',
+          valueText: '500', wordText: 'LIMANDAANG PISO', subText: 'PALAWAN'
+        }),
+        php1000: makePesoBillTex({
+          c1: '#0369a1', c2: '#0ea5e9', accent: '#e0f2fe',
+          valueText: '1000', wordText: 'SANLIBONG PISO', subText: 'PHIL. EAGLE'
+        }),
+        billEdges: makeCanvasTex(128, 64, (ctx, w, h) => {
+          ctx.fillStyle = '#f5f0e1';
+          ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = '#cbd5e1';
+          for (let y = 3; y < h; y += 5) {
+            ctx.fillRect(0, y, w, 2);
+          }
+        })
+      };
+
+      // =========================================================
+      // 5. THREE.JS SCENE, RENDERER, CABINET & ARCADE LIGHTS
+      // =========================================================
+      const container = document.getElementById('threeContainer');
+      const BOX_W = 4.2;
+      const BOX_D = 3.2;
+      const CHUTE_X = -1.38;
+      const CHUTE_Z = 0.90;
+      const CHUTE_R = 0.62;
+      const railY = 3.65;
+
+      const initTheme = CABINET_THEMES[game.theme] || CABINET_THEMES.pasko;
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(initTheme.bg);
+      scene.fog = new THREE.FogExp2(initTheme.bg, 0.042);
+
+      const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 60);
+      camera.position.set(0, 2.55, 5.75);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+      container.appendChild(renderer.domElement);
+
+      // Ambient, Canopy & Colored Rim Lights
+      const hemiLight = new THREE.HemisphereLight(0xffe4f0, 0x1e1b38, 0.85);
+      scene.add(hemiLight);
+
+      const canopyLight = new THREE.PointLight(0xfff5e4, 1.35, 11);
+      canopyLight.position.set(0.3, 3.85, 0.2);
+      canopyLight.castShadow = true;
+      canopyLight.shadow.mapSize.set(1024, 1024);
+      scene.add(canopyLight);
+
+      const rimLightPink = new THREE.PointLight(initTheme.rim1, 1.15, 9);
+      rimLightPink.position.set(-2.3, 2.4, 2.2);
+      scene.add(rimLightPink);
+
+      const rimLightCyan = new THREE.PointLight(initTheme.rim2, 1.15, 9);
+      rimLightCyan.position.set(2.3, 2.4, -2.0);
+      scene.add(rimLightCyan);
+
+      // Overhead Claw Spotlight
+      const clawSpot = new THREE.SpotLight(0xfef08a, 1.45, 6.5, Math.PI / 5.2, 0.55, 1.1);
+      clawSpot.position.set(game.claw.x, railY - 0.1, game.claw.z);
+      const clawSpotTarget = new THREE.Object3D();
+      clawSpotTarget.position.set(game.claw.x, 0, game.claw.z);
+      scene.add(clawSpotTarget);
+      clawSpot.target = clawSpotTarget;
+      scene.add(clawSpot);
+
+      // Shared Cabinet Materials
+      const pillarMat = new THREE.MeshStandardMaterial({ color: initTheme.frame, roughness: 0.35, metalness: 0.45 });
+      const trimMat = new THREE.MeshStandardMaterial({ color: initTheme.trim, roughness: 0.25, metalness: 0.55 });
+      const ledMat = new THREE.MeshBasicMaterial({ color: initTheme.trim });
+
+      // Festive Pinoy Christmas Emerald-Gold Playfield Floor (leaving front-left Prize Chute cutout open)
+      const deckTex = makeCanvasTex(256, 256, (ctx, w, h) => {
+        ctx.fillStyle = '#0c291d';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#123828';
+        ctx.fillRect(0, 0, w / 2, h / 2);
+        ctx.fillRect(w / 2, h / 2, w / 2, h / 2);
+        // Subtle Christmas red & gold festive diamond plaid accent
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.18)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(w / 2, 0);
+        ctx.lineTo(w, h / 2);
+        ctx.lineTo(w / 2, h);
+        ctx.lineTo(0, h / 2);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(220, 38, 38, 0.16)';
+        ctx.beginPath();
+        ctx.arc(w / 2, h / 2, 10, 0, Math.PI * 2);
+        ctx.fill();
+      }, 6, 5);
+      const deckMat = new THREE.MeshStandardMaterial({ map: deckTex, roughness: 0.48, metalness: 0.14 });
+
+      // Right deck slab: x from -0.68 to +2.10 (width 2.78), full depth 3.20
+      const deckRight = new THREE.Mesh(new THREE.BoxGeometry(2.78, 0.24, BOX_D), deckMat);
+      deckRight.position.set(0.71, -0.12, 0);
+      deckRight.receiveShadow = true;
+      scene.add(deckRight);
+
+      // Back-left deck slab behind chute: x from -2.10 to -0.68 (width 1.42), z from -1.60 to 0.22 (depth 1.82)
+      const deckBackLeft = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.24, 1.82), deckMat);
+      deckBackLeft.position.set(-1.39, -0.12, -0.69);
+      deckBackLeft.receiveShadow = true;
+      scene.add(deckBackLeft);
+
+      // Lower Cabinet Pedestal Base (with cutout visually hidden behind pitch-black chute shaft)
+      const basePedestal = new THREE.Mesh(new THREE.BoxGeometry(BOX_W + 0.36, 1.2, BOX_D + 0.36), pillarMat);
+      basePedestal.position.set(0, -0.84, 0);
+      scene.add(basePedestal);
+
+      // Pitch-Black Prize Chute Hole & Deep Dark Drop Shaft
+      const blackHoleMat = new THREE.MeshBasicMaterial({ color: 0x020204 });
+      const chuteDeepFloor = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.08, 1.38), blackHoleMat);
+      chuteDeepFloor.position.set(-1.39, -0.22, 0.91);
+      scene.add(chuteDeepFloor);
+
+      // Dark Inner Liner Walls around the chute hole
+      const linerMat = new THREE.MeshStandardMaterial({ color: 0x05050a, roughness: 0.9, metalness: 0.1 });
+      const linerRight = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.26, 1.38), linerMat);
+      linerRight.position.set(-0.70, -0.12, 0.91);
+      scene.add(linerRight);
+      const linerBack = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.26, 0.04), linerMat);
+      linerBack.position.set(-1.39, -0.12, 0.24);
+      scene.add(linerBack);
+
+      // Split Hinged Black Trapdoor Flaps ("Slice" that swings open downward when money falls!)
+      const flapMat = new THREE.MeshStandardMaterial({ color: 0x0b0c12, roughness: 0.42, metalness: 0.35 });
+      const flapSeamMat = new THREE.MeshBasicMaterial({ color: 0x334155 });
+
+      const chuteFlapLPivot = new THREE.Group();
+      chuteFlapLPivot.position.set(-2.08, -0.015, 0.91);
+      const chuteFlapL = new THREE.Mesh(new THREE.BoxGeometry(0.675, 0.03, 1.34), flapMat);
+      chuteFlapL.position.x = 0.3375;
+      const seamL = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.034, 1.34), flapSeamMat);
+      seamL.position.x = 0.67;
+      chuteFlapLPivot.add(chuteFlapL, seamL);
+      scene.add(chuteFlapLPivot);
+
+      const chuteFlapRPivot = new THREE.Group();
+      chuteFlapRPivot.position.set(-0.70, -0.015, 0.91);
+      const chuteFlapR = new THREE.Mesh(new THREE.BoxGeometry(0.675, 0.03, 1.34), flapMat);
+      chuteFlapR.position.x = -0.3375;
+      const seamR = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.034, 1.34), flapSeamMat);
+      seamR.position.x = -0.67;
+      chuteFlapRPivot.add(chuteFlapR, seamR);
+      scene.add(chuteFlapRPivot);
+
+      const acrylicMat = new THREE.MeshPhysicalMaterial({
+        color: 0xe0f2fe,
+        transparent: true,
+        opacity: 0.22,
+        roughness: 0.12,
+        metalness: 0.05
+      });
+      const chuteWallRight = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.82, 1.38), acrylicMat);
+      chuteWallRight.position.set(-0.68, 0.41, 0.91);
+      scene.add(chuteWallRight);
+
+      const chuteWallBack = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.82, 0.06), acrylicMat);
+      chuteWallBack.position.set(-1.39, 0.41, 0.22);
+      scene.add(chuteWallBack);
+
+      // Stationary Sleek Rim Cap on Acrylic Guard Walls (Fixed in place — never moves!)
+      const chuteBeaconMat = new THREE.MeshBasicMaterial({ color: initTheme.trim });
+      const chuteRimGroup = new THREE.Group();
+      chuteRimGroup.position.set(-1.39, 0.83, 0.91);
+      const barR = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.035, 1.40), chuteBeaconMat);
+      barR.position.x = 0.71;
+      const barB = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.035, 0.065), chuteBeaconMat);
+      barB.position.z = -0.69;
+      chuteRimGroup.add(barR, barB);
+      scene.add(chuteRimGroup);
+
+      // Pinoy Christmas Garlands & Hanging Red/Gold/Silver Bauble Ornaments inside upper cabinet
+      const christmasBuntingColors = [0xdc2626, 0x16a34a, 0xfacc15, 0xf8fafc, 0xdc2626, 0x16a34a];
+      const ornamentGeo = new THREE.SphereGeometry(0.068, 12, 12);
+      const hollyGarlandMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.65 });
+
+      function addChristmasGarlandRow(x1, z1, x2, z2, count) {
+        const len = Math.hypot(x2 - x1, z2 - z1);
+        const garland = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, len, 8), hollyGarlandMat);
+        garland.position.set((x1 + x2) / 2, 3.86, (z1 + z2) / 2);
+        garland.rotation.z = Math.PI / 2;
+        garland.rotation.y = Math.atan2(-(z2 - z1), x2 - x1);
+        scene.add(garland);
+
+        for (let i = 0; i < count; i++) {
+          const t = (i + 0.5) / count;
+          const fx = x1 + (x2 - x1) * t;
+          const fz = z1 + (z2 - z1) * t;
+          const sag = Math.sin(t * Math.PI) * 0.14;
+          const bauble = new THREE.Mesh(
+            ornamentGeo,
+            new THREE.MeshStandardMaterial({
+              color: christmasBuntingColors[i % christmasBuntingColors.length],
+              roughness: 0.18,
+              metalness: 0.65
+            })
+          );
+          bauble.position.set(fx, 3.74 - sag, fz);
+          scene.add(bauble);
+        }
+      }
+      // Front, Back, Left & Right Christmas Garlands & Ornaments
+      addChristmasGarlandRow(-BOX_W / 2 + 0.1,  BOX_D / 2 + 0.05,  BOX_W / 2 - 0.1,  BOX_D / 2 + 0.05, 11);
+      addChristmasGarlandRow(-BOX_W / 2 + 0.1, -BOX_D / 2 - 0.05,  BOX_W / 2 - 0.1, -BOX_D / 2 - 0.05, 11);
+      addChristmasGarlandRow(-BOX_W / 2 - 0.05, -BOX_D / 2 + 0.1, -BOX_W / 2 - 0.05,  BOX_D / 2 - 0.1, 8);
+      addChristmasGarlandRow( BOX_W / 2 + 0.05, -BOX_D / 2 + 0.1,  BOX_W / 2 + 0.05,  BOX_D / 2 - 0.1, 8);
+
+      // Glowing 5-Pointed Pinoy Christmas Parol Lantern on Front Canopy Center
+      const parolGroup = new THREE.Group();
+      parolGroup.position.set(0, 4.15, BOX_D / 2 + 0.24);
+      const starShape = new THREE.Shape();
+      for (let i = 0; i < 10; i++) {
+        const rad = i % 2 === 0 ? 0.24 : 0.10;
+        const a = (i * Math.PI) / 5 + Math.PI / 2;
+        const sx = Math.cos(a) * rad;
+        const sy = Math.sin(a) * rad;
+        if (i === 0) starShape.moveTo(sx, sy);
+        else starShape.lineTo(sx, sy);
+      }
+      starShape.closePath();
+      const parolOuter = new THREE.Mesh(
+        new THREE.ShapeGeometry(starShape),
+        new THREE.MeshBasicMaterial({ color: 0xfde047 })
+      );
+      const parolCenter = new THREE.Mesh(
+        new THREE.CircleGeometry(0.085, 16),
+        new THREE.MeshBasicMaterial({ color: 0xdc2626 })
+      );
+      parolCenter.position.z = 0.006;
+      const parolRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.25, 0.016, 8, 28),
+        new THREE.MeshBasicMaterial({ color: 0x22c55e })
+      );
+      // Flowing Parol bottom tails
+      const tailGeo = new THREE.BoxGeometry(0.045, 0.22, 0.008);
+      const tailL = new THREE.Mesh(tailGeo, new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+      tailL.position.set(-0.08, -0.25, -0.005);
+      tailL.rotation.z = -0.18;
+      const tailR = new THREE.Mesh(tailGeo, new THREE.MeshBasicMaterial({ color: 0x22c55e }));
+      tailR.position.set(0.08, -0.25, -0.005);
+      tailR.rotation.z = 0.18;
+      parolGroup.add(parolOuter, parolCenter, parolRing, tailL, tailR);
+      scene.add(parolGroup);
+
+      // Frosted Snow Cap Rim along the Top Canopy
+      const snowCap = new THREE.Mesh(
+        new THREE.BoxGeometry(BOX_W + 0.46, 0.09, BOX_D + 0.46),
+        new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.75, metalness: 0.05 })
+      );
+      snowCap.position.set(0, 4.41, 0);
+      scene.add(snowCap);
+
+      // 3D Falling Snowflakes System around & inside the Christmas Arcade
+      const snowTex3D = makeCanvasTex(64, 64, (ctx, w, h) => {
+        const g = ctx.createRadialGradient(w / 2, h / 2, 2, w / 2, h / 2, w / 2);
+        g.addColorStop(0, 'rgba(255, 255, 255, 1)');
+        g.addColorStop(0.55, 'rgba(224, 242, 254, 0.75)');
+        g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+      });
+      const SNOW_COUNT_3D = 220;
+      const snowPositions = new Float32Array(SNOW_COUNT_3D * 3);
+      const snowSpeeds = new Float32Array(SNOW_COUNT_3D);
+      for (let i = 0; i < SNOW_COUNT_3D; i++) {
+        snowPositions[i * 3] = (Math.random() - 0.5) * 10.5;
+        snowPositions[i * 3 + 1] = Math.random() * 6.5 - 0.5;
+        snowPositions[i * 3 + 2] = (Math.random() - 0.5) * 9.0;
+        snowSpeeds[i] = 0.45 + Math.random() * 0.75;
+      }
+      const snowGeo3D = new THREE.BufferGeometry();
+      snowGeo3D.setAttribute('position', new THREE.BufferAttribute(snowPositions, 3));
+      const snowPoints3D = new THREE.Points(
+        snowGeo3D,
+        new THREE.PointsMaterial({
+          map: snowTex3D,
+          size: 0.16,
+          transparent: true,
+          opacity: 0.88,
+          depthWrite: false
+        })
+      );
+      scene.add(snowPoints3D);
+
+      function step3DSnow(dt, now) {
+        const pos = snowGeo3D.attributes.position;
+        for (let i = 0; i < SNOW_COUNT_3D; i++) {
+          let x = pos.getX(i) + Math.sin(now * 0.9 + i) * 0.25 * dt;
+          let y = pos.getY(i) - snowSpeeds[i] * dt;
+          if (y < -0.8) {
+            y = 5.8;
+            x = (Math.random() - 0.5) * 10.5;
+          }
+          pos.setX(i, x);
+          pos.setY(i, y);
+        }
+        pos.needsUpdate = true;
+      }
+
+      // Cabinet Corner Pillars, Vertical LED Strips, Canopy & 14 Chasing Christmas Fairy Bulbs
+      const pillarGeo = new THREE.BoxGeometry(0.18, 4.15, 0.18);
+      const stripGeo = new THREE.BoxGeometry(0.032, 3.92, 0.032);
+      [
+        [-BOX_W / 2 - 0.06, -BOX_D / 2 - 0.06],
+        [ BOX_W / 2 + 0.06, -BOX_D / 2 - 0.06],
+        [-BOX_W / 2 - 0.06,  BOX_D / 2 + 0.06],
+        [ BOX_W / 2 + 0.06,  BOX_D / 2 + 0.06]
+      ].forEach(([px, pz]) => {
+        const pillar = new THREE.Mesh(pillarGeo, pillarMat);
+        pillar.position.set(px, 2.02, pz);
+        scene.add(pillar);
+
+        const strip = new THREE.Mesh(stripGeo, ledMat);
+        strip.position.set(px * 0.94, 2.02, pz * 0.94);
+        scene.add(strip);
+      });
+
+      const canopy = new THREE.Mesh(new THREE.BoxGeometry(BOX_W + 0.42, 0.48, BOX_D + 0.42), pillarMat);
+      canopy.position.set(0, 4.15, 0);
+      scene.add(canopy);
+
+      const canopyTrim = new THREE.Mesh(new THREE.BoxGeometry(BOX_W + 0.45, 0.06, BOX_D + 0.45), trimMat);
+      canopyTrim.position.set(0, 3.92, 0);
+      scene.add(canopyTrim);
+
+      const marqueeBulbs = [];
+      const bulbGeo = new THREE.SphereGeometry(0.052, 10, 10);
+      const bulbStartX = -BOX_W / 2 + 0.1;
+      const bulbSpanX = BOX_W - 0.2;
+      for (let i = 0; i < 14; i++) {
+        const bMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
+        const bulb = new THREE.Mesh(bulbGeo, bMat);
+        const bx = bulbStartX + (i / 13) * bulbSpanX;
+        bulb.position.set(bx, 3.97, BOX_D / 2 + 0.23);
+        scene.add(bulb);
+        marqueeBulbs.push(bulb);
+      }
+
+      const glassMat = new THREE.MeshPhysicalMaterial({
+        color: 0xe0f2fe,
+        transparent: true,
+        opacity: 0.07,
+        roughness: 0.06,
+        metalness: 0.1,
+        depthWrite: false
+      });
+      const backGlass = new THREE.Mesh(new THREE.PlaneGeometry(BOX_W, 3.85), glassMat);
+      backGlass.position.set(0, 1.95, -BOX_D / 2 - 0.05);
+      scene.add(backGlass);
+
+      const leftGlass = new THREE.Mesh(new THREE.PlaneGeometry(BOX_D, 3.85), glassMat);
+      leftGlass.rotation.y = Math.PI / 2;
+      leftGlass.position.set(-BOX_W / 2 - 0.05, 1.95, 0);
+      scene.add(leftGlass);
+
+      const rightGlass = new THREE.Mesh(new THREE.PlaneGeometry(BOX_D, 3.85), glassMat);
+      rightGlass.rotation.y = -Math.PI / 2;
+      rightGlass.position.set(BOX_W / 2 + 0.05, 1.95, 0);
+      scene.add(rightGlass);
+
+      // =========================================================
+      // 6. OVERHEAD GANTRY RAILS & 3-PRONG MECHANICAL CLAW
+      // =========================================================
+      const chromeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.22, metalness: 0.85 });
+      const tipMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.35, metalness: 0.15 });
+
+      const sideRailGeo = new THREE.CylinderGeometry(0.036, 0.036, BOX_W, 10);
+      sideRailGeo.rotateZ(Math.PI / 2);
+      [-BOX_D / 2 + 0.18, BOX_D / 2 - 0.18].forEach(rz => {
+        const rail = new THREE.Mesh(sideRailGeo, chromeMat);
+        rail.position.set(0, railY, rz);
+        scene.add(rail);
+      });
+
+      const bridgeRail = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.038, 0.038, BOX_D - 0.28, 10).rotateX(Math.PI / 2),
+        chromeMat
+      );
+      bridgeRail.position.set(game.claw.x, railY, 0);
+      scene.add(bridgeRail);
+
+      // Overhead Trolley Carriage
+      const trolley = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.16, 0.28), trimMat);
+      trolley.position.set(game.claw.x, railY, game.claw.z);
+      scene.add(trolley);
+
+      // Vertical Steel Winch Cable (unit height scaled each frame)
+      const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1, 8), chromeMat);
+      cable.position.set(game.claw.x, (railY + game.claw.y) / 2, game.claw.z);
+      scene.add(cable);
+
+      // Articulated 3-Prong Mechanical Claw Pivot
+      const clawPivot = new THREE.Group();
+      clawPivot.position.set(game.claw.x, game.claw.y, game.claw.z);
+      scene.add(clawPivot);
+
+      const clawHub = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.18, 18), chromeMat);
+      clawHub.position.y = -0.06;
+      clawPivot.add(clawHub);
+
+      const clawCollar = new THREE.Mesh(new THREE.TorusGeometry(0.145, 0.024, 10, 20), trimMat);
+      clawCollar.rotation.x = Math.PI / 2;
+      clawCollar.position.y = -0.14;
+      clawPivot.add(clawCollar);
+
+      const prongPivots = [];
+      for (let i = 0; i < 3; i++) {
+        const armHolder = new THREE.Group();
+        armHolder.rotation.y = (i * Math.PI * 2) / 3;
+        clawPivot.add(armHolder);
+
+        const pivot = new THREE.Group();
+        pivot.position.set(0.11, -0.14, 0);
+        armHolder.add(pivot);
+
+        // Upper strut angling slightly outward
+        const upperArm = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.28, 0.045), chromeMat);
+        upperArm.position.set(0.04, -0.13, 0);
+        upperArm.rotation.z = 0.26;
+        pivot.add(upperArm);
+
+        // Knee joint pin
+        const knee = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 10), trimMat);
+        knee.position.set(0.08, -0.26, 0);
+        pivot.add(knee);
+
+        // Lower inward-curving finger
+        const lowerArm = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.28, 0.042), chromeMat);
+        lowerArm.position.set(0.02, -0.39, 0);
+        lowerArm.rotation.z = -0.42;
+        pivot.add(lowerArm);
+
+        // Pink silicone grip tip
+        const tip = new THREE.Mesh(new THREE.SphereGeometry(0.038, 10, 10), tipMat);
+        tip.position.set(-0.04, -0.51, 0);
+        pivot.add(tip);
+
+        prongPivots.push(pivot);
+      }
+
+      // =========================================================
+      // 7. REALISTIC SINGLE-SHEET 3D PHILIPPINE PESO PAPER BILLS
+      // =========================================================
+      // Build 3 slightly varied gently curved thin paper banknote geometries (shared for 60FPS performance!)
+      const billGeometries = [0.028, -0.022, 0.018].map((arch, variant) => {
+        const geo = new THREE.PlaneGeometry(0.68, 0.34, 8, 3);
+        geo.rotateX(-Math.PI / 2);
+        const pos = geo.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const x = pos.getX(i);
+          const z = pos.getZ(i);
+          // Natural subtle paper curl & corner flutter
+          const curlY = Math.cos((x / 0.34) * Math.PI * 0.5) * arch + Math.sin(x * 7 + variant) * z * 0.04;
+          pos.setY(i, 0.016 + Math.max(0, curlY + 0.025));
+        }
+        geo.computeVertexNormals();
+        return geo;
+      });
+
+      const billMaterials = {
+        php50: new THREE.MeshStandardMaterial({ map: textures.php50, roughness: 0.42, metalness: 0.05, side: THREE.DoubleSide }),
+        php100: new THREE.MeshStandardMaterial({ map: textures.php100, roughness: 0.42, metalness: 0.05, side: THREE.DoubleSide }),
+        php500: new THREE.MeshStandardMaterial({ map: textures.php500, roughness: 0.38, metalness: 0.08, side: THREE.DoubleSide }),
+        php1000: new THREE.MeshStandardMaterial({ map: textures.php1000, roughness: 0.28, metalness: 0.16, side: THREE.DoubleSide })
+      };
+
+      function buildCashMesh(id, variantIdx = 0) {
+        const group = new THREE.Group();
+        const geo = billGeometries[variantIdx % billGeometries.length];
+        const mat = billMaterials[id] || billMaterials.php100;
+
+        const sheet = new THREE.Mesh(geo, mat);
+        sheet.castShadow = true;
+        sheet.receiveShadow = true;
+        group.add(sheet);
+
+        // Subtle shimmering golden polymer star marker on rare ₱1,000 bills
+        if (id === 'php1000') {
+          const halo = new THREE.Mesh(
+            new THREE.RingGeometry(0.06, 0.085, 16),
+            new THREE.MeshBasicMaterial({ color: 0xfde047, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+          );
+          halo.rotation.x = -Math.PI / 2;
+          halo.position.y = 0.055;
+          group.add(halo);
+          game.jackpotHalos.push(halo);
+        }
+
+        return group;
+      }
+
+      function populate3DCash() {
+        game.items.forEach(it => scene.remove(it.mesh));
+        game.items = [];
+        game.jackpotHalos = [];
+
+        // Exact Pamasko Cash Pit counts: 45× ₱50, 30× ₱100, 10× ₱500, 5× ₱1,000 (90 single bills total!)
+        const spawnList = [];
+        game.prizes.forEach(prize => {
+          const count = prize.spawnCount || 5;
+          for (let k = 0; k < count; k++) spawnList.push(prize);
+        });
+
+        // Fisher-Yates shuffle so denominations mix naturally in layers
+        for (let i = spawnList.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = spawnList[i];
+          spawnList[i] = spawnList[j];
+          spawnList[j] = tmp;
+        }
+
+        spawnList.forEach((prize, idx) => {
+          const mesh = buildCashMesh(prize.id, idx);
+          let sx = 0, sz = 0;
+
+          if (prize.isRare) {
+            // Place the 5 rare ₱1,000 bills deeper across the back/right pile
+            sx = 0.15 + Math.random() * 1.55;
+            sz = -1.24 + Math.random() * 2.05;
+          } else {
+            for (let tries = 0; tries < 40; tries++) {
+              sx = -1.68 + Math.random() * 3.38;
+              sz = -1.28 + Math.random() * 2.56;
+              const inChute = sx < -0.35 && sz > -0.05;
+              if (!inChute) break;
+            }
+          }
+
+          // Natural multi-layered cash pit height so all 90 single sheets pile richly without z-fighting
+          const layerY = (idx % 16) * 0.014 + (prize.isRare ? 0.16 : 0);
+          mesh.position.set(sx, layerY, sz);
+          mesh.rotation.y = Math.random() * Math.PI * 2;
+          mesh.rotation.x = (Math.random() - 0.5) * 0.12;
+          mesh.rotation.z = (Math.random() - 0.5) * 0.12;
+          scene.add(mesh);
+
+          game.items.push({
+            prize,
+            mesh,
+            x: sx,
+            y: layerY,
+            restY: layerY,
+            z: sz,
+            vx: 0,
+            vy: 0,
+            vz: 0,
+            held: false,
+            slipOffset: 0,
+            radius: prize.radius,
+            height: prize.height,
+            slickness: prize.slickness
+          });
+        });
+      }
+
+      // =========================================================
+      // 8. FALLING SNOW, CHRISTMAS CONFETTI & FLOATING BADGES
+      // =========================================================
+      const fxCanvas = document.getElementById('fxCanvas');
+      const fxCtx = fxCanvas.getContext('2d');
+      const confettiList = [];
+      const snowFlakes2D = [];
+
+      function initSnowflakes2D() {
+        snowFlakes2D.length = 0;
+        const w = fxCanvas.width || window.innerWidth;
+        const h = fxCanvas.height || window.innerHeight;
+        for (let i = 0; i < 75; i++) {
+          snowFlakes2D.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: 1.4 + Math.random() * 3.0,
+            vy: 26 + Math.random() * 48,
+            drift: Math.random() * Math.PI * 2,
+            sway: 14 + Math.random() * 22,
+            alpha: 0.35 + Math.random() * 0.55
+          });
+        }
+      }
+
+      function showFloatBadge(text, x, y, color = '#fde047') {
+        const el = document.createElement('div');
+        el.className = 'float-badge px-3 py-1 rounded-full bg-black/80 border border-white/20 text-xs font-extrabold tracking-wide shadow-lg';
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        el.style.color = color;
+        el.textContent = text;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1250);
+      }
+
+      function burstConfetti(cx, cy, count = 56) {
+        const colors = ['#ef4444', '#22c55e', '#facc15', '#ffffff', '#38bdf8'];
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = 140 + Math.random() * 290;
+          confettiList.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp - 160,
+            size: 5 + Math.random() * 5,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 10,
+            color: colors[i % colors.length],
+            life: 1.5 + Math.random() * 0.6
+          });
+        }
+      }
+
+      function stepSnowAndConfetti(dt, now) {
+        const w = fxCanvas.width;
+        const h = fxCanvas.height;
+        fxCtx.clearRect(0, 0, w, h);
+
+        // Draw gently drifting Christmas snow
+        for (let i = 0; i < snowFlakes2D.length; i++) {
+          const s = snowFlakes2D[i];
+          s.y += s.vy * dt;
+          s.x += Math.sin(now * 1.1 + s.drift) * s.sway * dt;
+          if (s.y > h + 6) {
+            s.y = -6;
+            s.x = Math.random() * w;
+          }
+          if (s.x < -6) s.x = w + 6;
+          if (s.x > w + 6) s.x = -6;
+
+          fxCtx.beginPath();
+          fxCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          fxCtx.fillStyle = `rgba(241, 245, 249, ${s.alpha})`;
+          fxCtx.fill();
+        }
+
+        // Draw Christmas win confetti
+        for (let i = confettiList.length - 1; i >= 0; i--) {
+          const p = confettiList[i];
+          p.vy += 520 * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.rot += p.vrot * dt;
+          p.life -= dt;
+          if (p.life <= 0) {
+            confettiList.splice(i, 1);
+            continue;
+          }
+          fxCtx.save();
+          fxCtx.translate(p.x, p.y);
+          fxCtx.rotate(p.rot);
+          fxCtx.fillStyle = p.color;
+          fxCtx.globalAlpha = Math.min(1, p.life);
+          fxCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          fxCtx.restore();
+        }
+      }
+
+      // =========================================================
+      // 9. CLAW STATE MACHINE, TIMER & UNLI-TRY ARCADE PHYSICS
+      // =========================================================
+      const _tmpPocketVec = new THREE.Vector3();
+
+      function isOverChute(x, z) {
+        return Math.hypot(x - CHUTE_X, z - CHUTE_Z) <= CHUTE_R;
+      }
+
+      function updateTimerUI() {
+        const el = document.getElementById('hudTimer');
+        const t = Math.max(0, game.claw.timeLeft);
+        el.textContent = `${t.toFixed(1)}s`;
+        el.classList.remove('warn', 'danger');
+        if (game.claw.phase === 'AIMING') {
+          if (t <= 3.0) el.classList.add('danger');
+          else if (t <= 5.5) el.classList.add('warn');
+        }
+      }
+
+      function updateNudgeUI() {
+        const btn = document.getElementById('btnNudge');
+        const badge = document.getElementById('nudgeBadge');
+        const used = game.claw.nudgeUsedThisTurn;
+        badge.textContent = used ? '0' : '1';
+        btn.style.opacity = used ? '0.45' : '1';
+      }
+
+      function updateDropBtnVisual() {
+        const btn = document.getElementById('btnDrop');
+        const lbl = document.getElementById('dropBtnLabel');
+        if (game.claw.phase === 'DROPPING') {
+          btn.classList.add('stop-mode');
+          lbl.textContent = 'STOP!';
+        } else {
+          btn.classList.remove('stop-mode');
+          lbl.textContent = 'DROP';
+        }
+      }
+
+      function startAimTurn() {
+        sfx.coinClink();
+        game.claw.phase = 'AIMING';
+        game.claw.timeLeft = 10.0;
+        game.claw.lastBeepSec = 11;
+        game.claw.nudgeUsedThisTurn = false;
+        game.claw.rimBonus = false;
+        updateNudgeUI();
+        updateTimerUI();
+        showFloatBadge('Unli Pamasko Try • 10s! 🎄', window.innerWidth * 0.5, window.innerHeight * 0.42, '#fde047');
+        return true;
+      }
+
+      function triggerDrop() {
+        sfx.init();
+        const c = game.claw;
+
+        // 2nd-Tap Stop while descending for Pro Rim Catch
+        if (c.phase === 'DROPPING') {
+          c.rimBonus = true;
+          c.phase = 'CLOSING';
+          c.targetOpen = 0.06;
+          sfx.clampSnap();
+          showFloatBadge('2ND-TAP STOP! ⏬', window.innerWidth * 0.5, window.innerHeight * 0.44, '#fde047');
+          return;
+        }
+
+        if (c.phase === 'IDLE_LOCKED') {
+          startAimTurn();
+        }
+
+        if (c.phase === 'AIMING') {
+          c.phase = 'DROPPING';
+          c.vx = 0;
+          c.vz = 0;
+          c.rimBonus = false;
+          c.targetOpen = 0.54;
+          sfx.btnBeep();
+        }
+      }
+
+      function triggerCabinetNudge() {
+        sfx.init();
+        const c = game.claw;
+        if (c.phase === 'IDLE_LOCKED') {
+          startAimTurn();
+        }
+        if (c.nudgeUsedThisTurn) {
+          showFloatBadge('Nagamit na sa try na ito!', window.innerWidth * 0.72, window.innerHeight * 0.78, '#fb7185');
+          return;
+        }
+        c.nudgeUsedThisTurn = true;
+        updateNudgeUI();
+        game.nudgeShake = 0.45;
+        sfx.glassNudge();
+        showFloatBadge('ALOG GLASS! 🫨', window.innerWidth * 0.5, window.innerHeight * 0.45, '#fde047');
+
+        // Subtle arcade nudge toward the front-left chute
+        game.items.forEach(it => {
+          if (it.held) return;
+          it.vx += -0.42 + (Math.random() - 0.5) * 0.35;
+          it.vz += 0.30 + (Math.random() - 0.5) * 0.35;
+          it.vy += 0.48 + Math.random() * 0.32;
+        });
+      }
+
+      function evaluateClawGrab() {
+        const c = game.claw;
+        const pocketX = c.x + Math.sin(c.angleZ) * 0.52;
+        const pocketZ = c.z - Math.sin(c.angleX) * 0.52;
+
+        let best = null;
+        let bestDist = Infinity;
+
+        game.items.forEach(it => {
+          if (it.held) return;
+          const d = Math.hypot(it.x - pocketX, it.z - pocketZ);
+          if (d < bestDist) {
+            bestDist = d;
+            best = it;
+          }
+        });
+
+        if (!best) return;
+
+        // Hard real-arcade center-of-mass sweet spot
+        const sweetRatio = best.prize.isRare ? 0.34 : 0.40;
+        const sweetSpot = best.radius * sweetRatio + (c.rimBonus ? 0.045 : 0);
+
+        if (bestDist <= sweetSpot) {
+          best.held = true;
+          best.slipOffset = 0;
+          best.vx = 0;
+          best.vy = 0;
+          best.vz = 0;
+          c.grabbedItem = best;
+
+          // Calculate slip probability based on off-center error & cup slickness
+          const normErr = bestDist / sweetSpot;
+          const rimHelp = c.rimBonus ? 0.16 : 0;
+          const slipChance = Math.min(0.84, Math.max(0.18, best.slickness * 0.52 + normErr * 0.36 - rimHelp));
+
+          if (Math.random() < slipChance) {
+            // Slips either during lift or mid-transit back to chute
+            if (Math.random() < 0.52) {
+              c.slipAtY = 1.45 + Math.random() * 1.15;
+              c.slipAtX = null;
+            } else {
+              c.slipAtY = null;
+              c.slipAtX = CHUTE_X + 0.45 + Math.random() * 1.15;
+            }
+          } else {
+            c.slipAtY = null;
+            c.slipAtX = null;
+          }
+        } else if (bestDist <= best.radius * 1.35) {
+          // Off-center nudge pushes snack slightly across the deck
+          const pushAngle = Math.atan2(best.z - pocketZ, best.x - pocketX);
+          best.vx += Math.cos(pushAngle) * 0.85;
+          best.vz += Math.sin(pushAngle) * 0.85;
+          best.vy += 0.45;
+          sfx.thud();
+        }
+      }
+
+      function stepClawAndPhysics(dt, now) {
+        const c = game.claw;
+
+        // 1. Claw State Machine
+        if (c.phase === 'AIMING') {
+          c.timeLeft -= dt;
+          const ceilSec = Math.ceil(c.timeLeft);
+          if (ceilSec <= 5 && ceilSec >= 1 && ceilSec < c.lastBeepSec) {
+            c.lastBeepSec = ceilSec;
+            sfx.timerBeep(ceilSec <= 3);
+          }
+          if (c.timeLeft <= 0) {
+            c.timeLeft = 0;
+            updateTimerUI();
+            triggerDrop();
+            return;
+          }
+          updateTimerUI();
+
+          // Camera-relative 360° Round Stick / WASD movement
+          const keyX = (game.input.right ? 1 : 0) - (game.input.left ? 1 : 0);
+          const keyZ = (game.input.down ? 1 : 0) - (game.input.up ? 1 : 0);
+          let rawX = game.input.stick.active ? game.input.stick.x : keyX;
+          let rawZ = game.input.stick.active ? game.input.stick.z : keyZ;
+          const mag = Math.hypot(rawX, rawZ);
+          if (mag > 1) {
+            rawX /= mag;
+            rawZ /= mag;
+          }
+
+          let moveX = rawX;
+          let moveZ = rawZ;
+          if (game.cameraPreset === 'side') {
+            moveX = -rawZ;
+            moveZ = rawX;
+          } else if (game.cameraPreset === 'corner') {
+            moveX = (rawX - rawZ) * 0.707;
+            moveZ = (rawX + rawZ) * 0.707;
+          }
+
+          const speed = 2.05;
+          const targetVx = moveX * speed;
+          const targetVz = moveZ * speed;
+          c.vx += (targetVx - c.vx) * Math.min(1, dt * 9.5);
+          c.vz += (targetVz - c.vz) * Math.min(1, dt * 9.5);
+
+          c.x = Math.max(-BOX_W / 2 + 0.38, Math.min(BOX_W / 2 - 0.38, c.x + c.vx * dt));
+          c.z = Math.max(-BOX_D / 2 + 0.38, Math.min(BOX_D / 2 - 0.38, c.z + c.vz * dt));
+
+          // Pendulum sway driven by gantry acceleration
+          c.angVelZ += (-c.vx * 0.55 - c.angleZ * 18 - c.angVelZ * 4.2) * dt;
+          c.angVelX += (c.vz * 0.55 - c.angleX * 18 - c.angVelX * 4.2) * dt;
+          c.angleZ += c.angVelZ * dt;
+          c.angleX += c.angVelX * dt;
+
+          const moving = Math.hypot(c.vx, c.vz) > 0.08;
+          sfx.setServo(moving, 148 + Math.hypot(c.vx, c.vz) * 24);
+        } else {
+          // Dampen pendulum sway smoothly during automated phases
+          c.angVelZ += (-c.angleZ * 20 - c.angVelZ * 5.5) * dt;
+          c.angVelX += (-c.angleX * 20 - c.angVelX * 5.5) * dt;
+          c.angleZ += c.angVelZ * dt;
+          c.angleX += c.angVelX * dt;
+        }
+
+        if (c.phase === 'DROPPING') {
+          sfx.setServo(true, 118);
+          const floorLimit = isOverChute(c.x, c.z) ? 0.55 : 0.70;
+          c.y -= 2.65 * dt;
+          if (c.y <= floorLimit) {
+            c.y = floorLimit;
+            c.phase = 'CLOSING';
+            c.targetOpen = 0.06;
+            sfx.setServo(false);
+            sfx.clampSnap();
+          }
+        } else if (c.phase === 'CLOSING') {
+          c.open += (c.targetOpen - c.open) * Math.min(1, dt * 14);
+          if (Math.abs(c.open - c.targetOpen) < 0.025) {
+            evaluateClawGrab();
+            c.phase = 'LIFTING';
+            c.beatTimer = 0;
+          }
+        } else if (c.phase === 'LIFTING') {
+          sfx.setServo(true, 132);
+          c.y += 1.45 * dt;
+
+          if (c.grabbedItem) {
+            c.beatTimer += dt;
+            if (c.beatTimer >= 0.34) {
+              c.beatTimer = 0;
+              sfx.heartbeat(c.y > 2.1);
+            }
+            if (c.slipAtY !== null && c.y >= c.slipAtY) {
+              c.grabbedItem.held = false;
+              c.grabbedItem.vy = -0.35;
+              c.grabbedItem = null;
+              c.slipAtY = null;
+              c.targetOpen = 0.42;
+              sfx.slipSwoosh();
+              showFloatBadge('DULAS!! 💦', window.innerWidth * 0.5, window.innerHeight * 0.42, '#fb7185');
+            }
+          }
+
+          if (c.y >= 2.95) {
+            c.y = 2.95;
+            c.phase = 'CARRYING';
+          }
+        } else if (c.phase === 'CARRYING') {
+          sfx.setServo(true, 155);
+          const dx = CHUTE_X - c.x;
+          const dz = CHUTE_Z - c.z;
+          const dist = Math.hypot(dx, dz);
+
+          if (c.grabbedItem && c.slipAtX !== null && c.x <= c.slipAtX) {
+            c.grabbedItem.held = false;
+            c.grabbedItem.vy = -0.35;
+            c.grabbedItem = null;
+            c.slipAtX = null;
+            c.targetOpen = 0.42;
+            sfx.slipSwoosh();
+            showFloatBadge('SAYANG!! 💦', window.innerWidth * 0.44, window.innerHeight * 0.42, '#fb7185');
+          }
+
+          if (dist > 0.04) {
+            const step = Math.min(dist, 1.85 * dt);
+            c.x += (dx / dist) * step;
+            c.z += (dz / dist) * step;
+          } else {
+            c.x = CHUTE_X;
+            c.z = CHUTE_Z;
+            c.phase = 'OPENING';
+            c.targetOpen = 0.56;
+            sfx.setServo(false);
+            sfx.clampSnap();
+          }
+        } else if (c.phase === 'OPENING') {
+          c.open += (c.targetOpen - c.open) * Math.min(1, dt * 14);
+          if (c.grabbedItem) {
+            c.grabbedItem.held = false;
+            c.grabbedItem.vy = -0.6;
+            c.grabbedItem = null;
+          }
+          if (Math.abs(c.open - c.targetOpen) < 0.03) {
+            c.phase = 'IDLE_LOCKED';
+            c.timeLeft = 10.0;
+            c.targetOpen = 0.48;
+            updateTimerUI();
+          }
+        } else if (c.phase === 'IDLE_LOCKED') {
+          sfx.setServo(false);
+          c.open += (c.targetOpen - c.open) * Math.min(1, dt * 8);
+        }
+
+        // Clamp prong opening to held snack's radius so metal never clips inside food
+        // Clamp prong opening cleanly around thin single paper bill so prongs pinch realistically
+        if (c.grabbedItem) {
+          c.open = Math.max(0.08, c.open);
+        }
+
+        updateDropBtnVisual();
+
+        // Sync 360° Ball-Top Stick Visuals (from touch drag or keyboard)
+        const visKeyX = (game.input.right ? 1 : 0) - (game.input.left ? 1 : 0);
+        const visKeyZ = (game.input.down ? 1 : 0) - (game.input.up ? 1 : 0);
+        let visX = game.input.stick.active ? game.input.stick.x : visKeyX;
+        let visZ = game.input.stick.active ? game.input.stick.z : visKeyZ;
+        const visMag = Math.hypot(visX, visZ);
+        if (visMag > 1) { visX /= visMag; visZ /= visMag; }
+        updateJoystickVisual(visX, visZ);
+
+        // Sync Gantry, Trolley, Cable, Claw & Overhead Spotlight
+        bridgeRail.position.x = c.x;
+        trolley.position.set(c.x, railY, c.z);
+
+        const cableLen = Math.max(0.1, railY - c.y);
+        cable.scale.set(1, cableLen, 1);
+        cable.position.set(c.x, c.y + cableLen / 2, c.z);
+
+        clawPivot.position.set(c.x, c.y, c.z);
+        clawPivot.rotation.set(c.angleX, 0, c.angleZ);
+        clawPivot.updateMatrixWorld(true);
+        prongPivots.forEach(p => { p.rotation.z = c.open; });
+
+        clawSpot.position.set(c.x, railY - 0.1, c.z);
+        clawSpotTarget.position.set(c.x, 0, c.z);
+
+        // 2. Held Single Paper Bill Anchor (hangs naturally pinched in prong tips)
+        if (c.grabbedItem) {
+          const it = c.grabbedItem;
+          _tmpPocketVec.set(0, -0.54, 0);
+          clawPivot.localToWorld(_tmpPocketVec);
+          it.x = _tmpPocketVec.x;
+          it.y = _tmpPocketVec.y;
+          it.z = _tmpPocketVec.z;
+          it.mesh.position.set(it.x, it.y, it.z);
+          it.mesh.rotation.z = c.angleZ * 0.8 + 0.22;
+          it.mesh.rotation.x = c.angleX * 0.8 + 0.14;
+        }
+
+        // 3. Free Paper Bill Pile Physics, Chute Trapdoor Opening & Win Detection
+        for (let i = game.items.length - 1; i >= 0; i--) {
+          const it = game.items[i];
+          if (it.held) continue;
+
+          it.vy -= 9.8 * dt;
+          it.x += it.vx * dt;
+          it.y += it.vy * dt;
+          it.z += it.vz * dt;
+
+          it.vx *= Math.pow(0.06, dt);
+          it.vz *= Math.pow(0.06, dt);
+          it.mesh.rotation.x *= Math.pow(0.08, dt);
+          it.mesh.rotation.z *= Math.pow(0.08, dt);
+
+          // Check if bill is inside the black chute opening
+          const inChuteZone = it.x < -0.68 && it.z > 0.25;
+          const floorY = inChuteZone ? -0.45 : (it.restY || 0);
+
+          // Swing the split black chute flaps open as soon as a bill drops toward the hole!
+          if (inChuteZone && it.y < 0.72) {
+            if (game.chuteFlapTimer <= 0.1) sfx.flapSwing();
+            game.chuteFlapTimer = 0.85;
+          }
+
+          // Chute acrylic wall collisions (prevent passing through walls from outside)
+          if (!inChuteZone && it.y < 0.82) {
+            if (it.z > 0.22 && it.x < -0.68 + it.radius * 0.65 && it.x > -0.85) {
+              it.x = -0.68 + it.radius * 0.65;
+              it.vx = Math.abs(it.vx) * 0.35;
+            }
+            if (it.x < -0.68 && it.z > 0.22 - it.radius * 0.65 && it.z < 0.38) {
+              it.z = 0.22 - it.radius * 0.65;
+              it.vz = -Math.abs(it.vz) * 0.35;
+            }
+          }
+
+          if (it.y <= floorY) {
+            it.y = floorY;
+            if (it.vy < -1.8) sfx.thud();
+            it.vy = 0;
+          }
+
+          // Cabinet outer walls
+          const minX = -BOX_W / 2 + 0.32;
+          const maxX = BOX_W / 2 - 0.32;
+          const minZ = -BOX_D / 2 + 0.28;
+          const maxZ = BOX_D / 2 - 0.28;
+          if (it.x < minX) { it.x = minX; it.vx = Math.abs(it.vx) * 0.3; }
+          if (it.x > maxX) { it.x = maxX; it.vx = -Math.abs(it.vx) * 0.3; }
+          if (it.z < minZ) { it.z = minZ; it.vz = Math.abs(it.vz) * 0.3; }
+          if (it.z > maxZ) { it.z = maxZ; it.vz = -Math.abs(it.vz) * 0.3; }
+
+          it.mesh.position.set(it.x, it.y, it.z);
+
+          // Win check when paper bill drops down through the black trapdoor flaps!
+          if (inChuteZone && it.y <= -0.26) {
+            const wonPrize = it.prize;
+            scene.remove(it.mesh);
+            game.items.splice(i, 1);
+            handlePrizeWon(wonPrize);
+          }
+        }
+
+        // Gentle soft separation ONLY for bills on the exact same height layer so 61 bills stack naturally
+        for (let i = 0; i < game.items.length; i++) {
+          const a = game.items[i];
+          if (a.held) continue;
+          for (let j = i + 1; j < game.items.length; j++) {
+            const b = game.items[j];
+            if (b.held || Math.abs(a.y - b.y) > 0.03) continue;
+            const dx = b.x - a.x;
+            const dz = b.z - a.z;
+            const dist = Math.hypot(dx, dz);
+            const minD = 0.28;
+            if (dist > 0.001 && dist < minD) {
+              const overlap = (minD - dist) * 0.18;
+              const nx = dx / dist;
+              const nz = dz / dist;
+              a.x -= nx * overlap;
+              a.z -= nz * overlap;
+              b.x += nx * overlap;
+              b.z += nz * overlap;
+            }
+          }
+        }
+
+        // Animate Split Black Chute Trapdoor Flaps (swing open downward when money falls, then close!)
+        if (game.chuteFlapTimer > 0) {
+          game.chuteFlapTimer = Math.max(0, game.chuteFlapTimer - dt);
+        }
+        const targetFlapAngle = game.chuteFlapTimer > 0 ? 1.18 : 0;
+        game.chuteFlapAngle += (targetFlapAngle - game.chuteFlapAngle) * Math.min(1, dt * 12);
+        chuteFlapLPivot.rotation.z = -game.chuteFlapAngle;
+        chuteFlapRPivot.rotation.z = game.chuteFlapAngle;
+
+        // 4. Dynamic Pinoy Christmas Lights, Parol Glow & ₱1,000 Shimmer Spin
+        parolGroup.rotation.z = Math.sin(now * 1.6) * 0.08;
+        game.jackpotHalos.forEach(halo => {
+          halo.rotation.z = now * 2.8;
+          const s = 0.92 + Math.sin(now * 4.5) * 0.12;
+          halo.scale.set(s, s, 1);
+        });
+
+        const christmasBulbPalette = [0xef4444, 0x22c55e, 0xfacc15, 0xf8fafc];
+        if (game.lightShowTimer > 0) {
+          game.lightShowTimer -= dt;
+          const hue = (now * 1.4) % 1;
+          ledMat.color.setHSL(hue, 0.95, 0.62);
+          chuteBeaconMat.color.setHSL((hue + 0.3) % 1, 0.95, 0.6);
+          marqueeBulbs.forEach((b, idx) => {
+            b.material.color.setHSL((hue + idx * 0.07) % 1, 1.0, 0.62);
+          });
+        } else {
+          const th = CABINET_THEMES[game.theme] || CABINET_THEMES.pasko;
+          ledMat.color.setHex(th.trim);
+          chuteBeaconMat.color.setHex(th.trim);
+          const chaseIdx = Math.floor(now * 6) % 4;
+          marqueeBulbs.forEach((b, idx) => {
+            const cIdx = (idx + chaseIdx) % christmasBulbPalette.length;
+            b.material.color.setHex(christmasBulbPalette[cIdx]);
+          });
+        }
+      }
+
+      function handlePrizeWon(prize) {
+        game.unlockedIds.add(prize.id);
+        game.wonCounts[prize.id] = (game.wonCounts[prize.id] || 0) + 1;
+        game.lightShowTimer = 3.2;
+        saveGameState();
+        updateAllHUD();
+
+        sfx.winFanfare();
+        burstConfetti(window.innerWidth * 0.5, window.innerHeight * 0.42, 72);
+
+        document.getElementById('winEmoji').textContent = prize.emoji;
+        document.getElementById('winTitle').textContent = prize.congrats;
+        document.getElementById('winSub').textContent = prize.sub;
+        document.getElementById('winGreeting').textContent = prize.greeting;
+        document.getElementById('winModal').classList.remove('hidden');
+      }
+
+      // =========================================================
+      // 10. CAMERA PRESETS, DRAG-TO-PEEK & PAMASKO MODALS
+      // =========================================================
+      const CAM_TARGETS = {
+        front:  { pos: new THREE.Vector3(0, 2.55, 5.75), look: new THREE.Vector3(0, 1.35, 0) },
+        side:   { pos: new THREE.Vector3(5.65, 2.55, 0.15), look: new THREE.Vector3(0, 1.32, 0) },
+        corner: { pos: new THREE.Vector3(4.25, 3.05, 4.35), look: new THREE.Vector3(0, 1.25, 0) }
+      };
+      const _desiredCamPos = new THREE.Vector3();
+
+      function updateCamera(dt) {
+        const preset = CAM_TARGETS[game.cameraPreset] || CAM_TARGETS.front;
+        _desiredCamPos.copy(preset.pos);
+
+        // Apply subtle drag-to-peek orbit offset
+        if (Math.abs(game.dragYaw) > 0.001 || Math.abs(game.dragPitch) > 0.001) {
+          const offset = _desiredCamPos.clone().sub(preset.look);
+          offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), game.dragYaw);
+          offset.y = Math.max(0.8, Math.min(4.8, offset.y + game.dragPitch * 2.2));
+          _desiredCamPos.copy(preset.look).add(offset);
+        }
+
+        // Apply physical glass-shake camera jolt if active
+        if (game.nudgeShake > 0) {
+          game.nudgeShake = Math.max(0, game.nudgeShake - dt);
+          const amp = game.nudgeShake * 0.22;
+          _desiredCamPos.x += (Math.random() - 0.5) * amp;
+          _desiredCamPos.y += (Math.random() - 0.5) * amp;
+        }
+
+        camera.position.lerp(_desiredCamPos, Math.min(1, dt * 8));
+        camera.lookAt(preset.look);
+      }
+
+      document.querySelectorAll('.cam-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sfx.init();
+          sfx.btnBeep();
+          game.cameraPreset = btn.dataset.cam;
+          game.dragYaw = 0;
+          game.dragPitch = 0;
+          document.querySelectorAll('.cam-pill').forEach(b => b.classList.toggle('active', b === btn));
+        });
+      });
+
+      // Drag on 3D Glass Viewport to Peek Depth
+      let peekDragging = false;
+      let peekLastX = 0;
+      let peekLastY = 0;
+      renderer.domElement.addEventListener('pointerdown', (e) => {
+        peekDragging = true;
+        peekLastX = e.clientX;
+        peekLastY = e.clientY;
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (!peekDragging) return;
+        const dx = e.clientX - peekLastX;
+        const dy = e.clientY - peekLastY;
+        peekLastX = e.clientX;
+        peekLastY = e.clientY;
+        game.dragYaw = Math.max(-0.55, Math.min(0.55, game.dragYaw - dx * 0.0045));
+        game.dragPitch = Math.max(-0.35, Math.min(0.45, game.dragPitch + dy * 0.0035));
+      });
+      window.addEventListener('pointerup', () => {
+        peekDragging = false;
+      });
+
+      // HUD Sync Helper
+      function getTotalPesosWon() {
+        return game.prizes.reduce((sum, p) => sum + p.amount * (game.wonCounts[p.id] || 0), 0);
+      }
+
+      function updateAllHUD() {
+        document.getElementById('hudShelfCount').textContent = `${game.unlockedIds.size}/${game.prizes.length}`;
+        const totalPesos = getTotalPesosWon();
+        document.getElementById('hudCashTotal').textContent = `₱${totalPesos.toLocaleString()}`;
+      }
+
+      // Welcome & Win Modals
+      document.getElementById('btnStartPlay').addEventListener('click', () => {
+        sfx.init();
+        sfx.btnBeep();
+        document.getElementById('welcomeModal').classList.add('hidden');
+      });
+
+      document.getElementById('btnClaimWin').addEventListener('click', () => {
+        sfx.btnBeep();
+        document.getElementById('winModal').classList.add('hidden');
+      });
+
+      // Pamasko Collection Shelf Modal
+      document.getElementById('btnShelf').addEventListener('click', () => {
+        sfx.init();
+        const grid = document.getElementById('shelfGrid');
+        grid.innerHTML = '';
+        game.prizes.forEach(prize => {
+          const unlocked = game.unlockedIds.has(prize.id);
+          const count = game.wonCounts[prize.id] || 0;
+          const card = document.createElement('div');
+          card.className = `p-3.5 rounded-2xl border text-center transition ${
+            unlocked
+              ? 'bg-emerald-500/20 border-amber-400/55 text-white'
+              : 'bg-white/[0.03] border-white/10 text-slate-500 opacity-60'
+          }`;
+          card.innerHTML = `
+            <div class="text-3xl mb-1">${unlocked ? prize.emoji : '❓'}</div>
+            <div class="text-xs font-bold truncate">${unlocked ? prize.name : `₱${prize.amount} Locked`}</div>
+            ${unlocked ? `<div class="text-[11px] text-emerald-300 font-extrabold mt-0.5">Won ×${count} (₱${(prize.amount * count).toLocaleString()})</div>` : ''}
+          `;
+          grid.appendChild(card);
+        });
+        document.getElementById('shelfModal').classList.remove('hidden');
+      });
+
+      document.getElementById('btnCloseShelf').addEventListener('click', () => document.getElementById('shelfModal').classList.add('hidden'));
+      document.getElementById('btnCloseShelf2').addEventListener('click', () => document.getElementById('shelfModal').classList.add('hidden'));
+
+      // Pamasko Cash Receipt Modal & PNG Generator
+      document.getElementById('btnVouchers').addEventListener('click', () => {
+        sfx.init();
+        const list = document.getElementById('voucherList');
+        list.innerHTML = '';
+
+        const wonPrizes = game.prizes.filter(s => (game.wonCounts[s.id] || 0) > 0);
+        const totalPesos = getTotalPesosWon();
+        document.getElementById('rcptGrandTotal').textContent = `₱${totalPesos.toLocaleString()}`;
+
+        if (wonPrizes.length === 0) {
+          list.innerHTML = `<div class="text-center py-6 text-xs text-red-700/75 font-medium">Wala pang nahuling Pamasko—manghuli na ng ₱50, ₱100, ₱500, o ₱1,000 sa crane! 🎄💵</div>`;
+        } else {
+          wonPrizes.forEach(prize => {
+            const cnt = game.wonCounts[prize.id];
+            const subTotal = prize.amount * cnt;
+            const row = document.createElement('div');
+            row.className = 'p-3 rounded-2xl bg-white border border-amber-200 flex items-center justify-between gap-2 shadow-sm';
+            row.innerHTML = `
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-2xl shrink-0">${prize.emoji}</span>
+                <div class="min-w-0">
+                  <div class="font-bold text-xs text-red-950 truncate">${prize.name} ×${cnt}</div>
+                  <div class="text-[10px] text-emerald-700 truncate">${prize.sub}</div>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white font-black text-xs shrink-0 tabular-nums">₱${subTotal.toLocaleString()}</span>
+            `;
+            list.appendChild(row);
+          });
+        }
+        document.getElementById('voucherModal').classList.remove('hidden');
+      });
+
+      document.getElementById('btnCloseVouchers').addEventListener('click', () => document.getElementById('voucherModal').classList.add('hidden'));
+
+      document.getElementById('btnDownloadReceipt').addEventListener('click', () => {
+        const wonPrizes = game.prizes.filter(s => (game.wonCounts[s.id] || 0) > 0);
+        const totalPesos = getTotalPesosWon();
+        const c = document.createElement('canvas');
+        c.width = 640;
+        c.height = 360 + Math.max(1, wonPrizes.length) * 64;
+        const ctx = c.getContext('2d');
+
+        ctx.fillStyle = '#fffdf5';
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.strokeStyle = '#dc2626';
+        ctx.lineWidth = 8;
+        ctx.strokeRect(18, 18, c.width - 36, c.height - 36);
+
+        ctx.fillStyle = '#991b1b';
+        ctx.font = 'bold 28px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`🎄 OPISYAL NA RESIBO NG PAMASKO`, c.width / 2, 76);
+
+        ctx.fillStyle = '#15803d';
+        ctx.font = 'bold 19px sans-serif';
+        ctx.fillText(`Maligayang Pasko at Manigong Bagong Taon! ❄️`, c.width / 2, 112);
+
+        ctx.strokeStyle = '#fcd34d';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(48, 138);
+        ctx.lineTo(c.width - 48, 138);
+        ctx.stroke();
+
+        ctx.textAlign = 'left';
+        let y = 184;
+        if (wonPrizes.length === 0) {
+          ctx.fillStyle = '#991b1b';
+          ctx.font = '18px sans-serif';
+          ctx.fillText('Wala pang nahuling Pamasko — laro na para manalo!', 56, y);
+        } else {
+          wonPrizes.forEach(prize => {
+            const cnt = game.wonCounts[prize.id];
+            const subTotal = prize.amount * cnt;
+            ctx.fillStyle = '#450a0a';
+            ctx.font = 'bold 20px sans-serif';
+            ctx.fillText(`${prize.emoji} ${prize.name} ×${cnt}  =  ₱${subTotal.toLocaleString()}`, 56, y);
+            ctx.fillStyle = '#15803d';
+            ctx.font = '15px sans-serif';
+            ctx.fillText(prize.sub, 56, y + 24);
+            y += 64;
+          });
+        }
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#047857';
+        ctx.font = 'bold 26px sans-serif';
+        ctx.fillText(`TOTAL PAMASKO: ₱${totalPesos.toLocaleString()}`, c.width / 2, c.height - 82);
+
+        ctx.fillStyle = '#991b1b';
+        ctx.font = 'bold 15px sans-serif';
+        ctx.fillText('Merry Christmas! Congrats sa iyong Pamasko! 🎄🎅💸', c.width / 2, c.height - 44);
+
+        const link = document.createElement('a');
+        link.download = `Pamasko_Pera_Receipt.png`;
+        link.href = c.toDataURL('image/png');
+        link.click();
+        showFloatBadge('Na-save na ang Pamasko Receipt! 📸', window.innerWidth * 0.5, window.innerHeight * 0.5, '#34d399');
+      });
+
+      // Theme, BGM, Mute & Restock Pile Buttons
+      document.getElementById('btnTheme').addEventListener('click', () => {
+        sfx.init();
+        sfx.btnBeep();
+        const nextIdx = (THEME_ORDER.indexOf(game.theme) + 1) % THEME_ORDER.length;
+        game.theme = THEME_ORDER[nextIdx];
+        const th = CABINET_THEMES[game.theme];
+        scene.background.setHex(th.bg);
+        scene.fog.color.setHex(th.bg);
+        pillarMat.color.setHex(th.frame);
+        trimMat.color.setHex(th.trim);
+        rimLightPink.color.setHex(th.rim1);
+        rimLightCyan.color.setHex(th.rim2);
+        saveGameState();
+        showFloatBadge(th.label, window.innerWidth * 0.78, 64, '#fde047');
+      });
+
+      document.getElementById('btnBgm').addEventListener('click', (e) => {
+        sfx.init();
+        sfx.bgmOn = !sfx.bgmOn;
+        e.currentTarget.style.opacity = sfx.bgmOn ? '1' : '0.45';
+      });
+
+      document.getElementById('btnMute').addEventListener('click', (e) => {
+        sfx.init();
+        sfx.muted = !sfx.muted;
+        e.currentTarget.textContent = sfx.muted ? '🔇' : '🔊';
+      });
+
+      document.getElementById('btnRestock').addEventListener('click', () => {
+        sfx.init();
+        if (game.claw.phase !== 'IDLE_LOCKED' && game.claw.phase !== 'AIMING') return;
+        sfx.btnBeep();
+        populate3DCash();
+        showFloatBadge('Nahalo na ang 90 Bills! 🎄', window.innerWidth * 0.5, window.innerHeight * 0.45, '#fde047');
+      });
+
+      // Single Round 360° Arcade Ball-Top Joystick Controls
+      const joystickBase = document.getElementById('joystickBase');
+      const joystickKnob = document.getElementById('joystickKnob');
+      const joystickShaft = document.getElementById('joystickShaft');
+
+      function updateJoystickVisual(nx, nz) {
+        const maxTravel = (joystickBase.clientWidth || 114) * 0.27;
+        const px = nx * maxTravel;
+        const py = nz * maxTravel;
+        const dist = Math.hypot(px, py);
+        const angleDeg = Math.atan2(py, px) * (180 / Math.PI) + 90;
+
+        joystickKnob.style.transform = `translate(calc(-50% + ${px.toFixed(1)}px), calc(-50% + ${py.toFixed(1)}px))`;
+        joystickShaft.style.height = `${dist.toFixed(1)}px`;
+        joystickShaft.style.transform = `translateX(-50%) rotate(${angleDeg.toFixed(1)}deg)`;
+      }
+
+      function handleStickMove(clientX, clientY) {
+        const rect = joystickBase.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const maxR = rect.width * 0.36;
+        let dx = (clientX - cx) / maxR;
+        let dy = (clientY - cy) / maxR;
+        const len = Math.hypot(dx, dy);
+        if (len > 1) {
+          dx /= len;
+          dy /= len;
+        }
+        game.input.stick.x = len < 0.08 ? 0 : dx;
+        game.input.stick.z = len < 0.08 ? 0 : dy;
+      }
+
+      joystickBase.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        sfx.init();
+        if (game.claw.phase === 'IDLE_LOCKED') {
+          startAimTurn();
+        }
+        game.input.stick.active = true;
+        game.input.stick.pointerId = e.pointerId;
+        joystickBase.classList.add('active');
+        try { joystickBase.setPointerCapture(e.pointerId); } catch (_) {}
+        handleStickMove(e.clientX, e.clientY);
+      });
+
+      joystickBase.addEventListener('pointermove', (e) => {
+        if (!game.input.stick.active || e.pointerId !== game.input.stick.pointerId) return;
+        handleStickMove(e.clientX, e.clientY);
+      });
+
+      function releaseStick(e) {
+        if (!game.input.stick.active) return;
+        if (e && e.pointerId !== undefined && e.pointerId !== game.input.stick.pointerId) return;
+        game.input.stick.active = false;
+        game.input.stick.pointerId = null;
+        game.input.stick.x = 0;
+        game.input.stick.z = 0;
+        joystickBase.classList.remove('active');
+      }
+
+      joystickBase.addEventListener('pointerup', releaseStick);
+      joystickBase.addEventListener('pointercancel', releaseStick);
+
+      document.getElementById('btnDrop').addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        triggerDrop();
+      });
+
+      document.getElementById('btnNudge').addEventListener('click', triggerCabinetNudge);
+
+      // Desktop Keyboard Shortcuts (WASD / Arrow Keys + Space + G)
+      window.addEventListener('keydown', (e) => {
+        if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')) return;
+        const k = e.key.toLowerCase();
+        if (['w', 'arrowup', 's', 'arrowdown', 'a', 'arrowleft', 'd', 'arrowright'].includes(k)) {
+          sfx.init();
+          if (game.claw.phase === 'IDLE_LOCKED') {
+            startAimTurn();
+          }
+          if (k === 'w' || k === 'arrowup') game.input.up = true;
+          if (k === 's' || k === 'arrowdown') game.input.down = true;
+          if (k === 'a' || k === 'arrowleft') game.input.left = true;
+          if (k === 'd' || k === 'arrowright') game.input.right = true;
+        } else if (e.code === 'Space') {
+          e.preventDefault();
+          triggerDrop();
+        } else if (k === 'g') {
+          triggerCabinetNudge();
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        const k = e.key.toLowerCase();
+        if (k === 'w' || k === 'arrowup') game.input.up = false;
+        if (k === 's' || k === 'arrowdown') game.input.down = false;
+        if (k === 'a' || k === 'arrowleft') game.input.left = false;
+        if (k === 'd' || k === 'arrowright') game.input.right = false;
+      });
+
+      // Responsive Resize Handler
+      function handleResize() {
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        if (!w || !h) return;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+        fxCanvas.width = w;
+        fxCanvas.height = h;
+        if (snowFlakes2D.length === 0) initSnowflakes2D();
+      }
+      window.addEventListener('resize', handleResize);
+
+      // Main 60 FPS Animation Loop
+      let lastTime = 0;
+      function animate(ts) {
+        const dt = Math.min(0.05, (ts - lastTime) / 1000 || 0.016);
+        lastTime = ts;
+        const now = ts / 1000;
+
+        stepClawAndPhysics(dt, now);
+        step3DSnow(dt, now);
+        updateCamera(dt);
+        stepSnowAndConfetti(dt, now);
+        renderer.render(scene, camera);
+
+        requestAnimationFrame(animate);
+      }
+
+      window.onload = () => {
+        handleResize();
+        initSnowflakes2D();
+        populate3DCash();
+        updateAllHUD();
+        updateTimerUI();
+        updateNudgeUI();
+        lastTime = performance.now();
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>
