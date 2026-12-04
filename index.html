@@ -216,7 +216,7 @@
 
       <button id="btnShelf" class="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-[11px] font-bold text-amber-100 active:scale-95 transition">
         <span>🎁</span>
-        <span id="hudShelfCount" class="tabular-nums">0/4</span>
+        <span id="hudShelfCount" class="tabular-nums">0/5</span>
       </button>
 
       <button id="btnVouchers" class="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500/30 to-teal-500/30 hover:from-emerald-500/40 hover:to-teal-500/40 border border-emerald-400/45 text-[11px] font-bold text-emerald-100 active:scale-95 transition">
@@ -310,14 +310,14 @@
         Pamasko Pera Crane! 🎅
       </h2>
       <p class="text-xs sm:text-sm text-emerald-100/90 leading-relaxed mb-4">
-        May <strong class="text-amber-300">140 paper bills</strong> sa loob (75× ₱50, 50× ₱100, 10× ₱500, at 5× ₱1,000)! Pwedeng makahuli ng <strong class="text-white">maraming pera sa 1 try</strong> habang nanonood si Santa!
+        May <strong class="text-amber-300">140 paper bills</strong> at <strong class="text-rose-300">5× Lucky Ang Pao 🧧</strong> (may random na ₱100–₱2,000 sa loob)! Pwedeng makahuli ng <strong class="text-white">marami sa 1 try</strong> habang nanonood si Santa!
       </p>
 
       <div class="grid grid-cols-3 gap-2 mb-5 text-center">
         <div class="p-2.5 rounded-2xl bg-white/[0.06] border border-white/10">
           <div class="text-lg mb-0.5">💸</div>
           <div class="text-[10px] font-bold text-emerald-300">Multi-Grab!</div>
-          <div class="text-[9px] text-slate-300">Marami sa 1 Try</div>
+          <div class="text-[9px] text-slate-300">Up to 5 Bills/Try</div>
         </div>
         <div class="p-2.5 rounded-2xl bg-white/[0.06] border border-white/10">
           <div class="text-lg mb-0.5">⏬</div>
@@ -325,9 +325,9 @@
           <div class="text-[9px] text-slate-300">Tiyempo sa papel</div>
         </div>
         <div class="p-2.5 rounded-2xl bg-white/[0.06] border border-white/10">
-          <div class="text-lg mb-0.5">🎁</div>
-          <div class="text-[10px] font-bold text-amber-300">5× ₱1,000</div>
-          <div class="text-[9px] text-slate-300">10× ₱500 Bills!</div>
+          <div class="text-lg mb-0.5">🧧</div>
+          <div class="text-[10px] font-bold text-amber-300">5× Ang Pao</div>
+          <div class="text-[9px] text-slate-300">Random ₱100–2K!</div>
         </div>
       </div>
 
@@ -531,35 +531,65 @@
       // =========================================================
       const STORAGE_KEY = 'pamasko_catcher_3d_v1';
 
-      // 140 single paper bills total: 75× ₱50, 50× ₱100, 10× ₱500, 5× ₱1,000
+      // 140 single paper bills + 5 Mystery Ang Pao red envelopes (random cash inside!)
+      const ANG_PAO_POOL = [
+        { amount: 100,  weight: 22 },
+        { amount: 150,  weight: 18 },
+        { amount: 200,  weight: 20 },
+        { amount: 300,  weight: 14 },
+        { amount: 500,  weight: 12 },
+        { amount: 750,  weight: 6  },
+        { amount: 1000, weight: 5  },
+        { amount: 1500, weight: 2  },
+        { amount: 2000, weight: 1  }
+      ];
+
+      function rollAngPaoMoney() {
+        const totalW = ANG_PAO_POOL.reduce((s, e) => s + e.weight, 0);
+        let r = Math.random() * totalW;
+        for (const entry of ANG_PAO_POOL) {
+          r -= entry.weight;
+          if (r <= 0) return entry.amount;
+        }
+        return 200;
+      }
+
+      // 140 single paper bills (75× ₱50, 50× ₱100, 10× ₱500, 5× ₱1,000) + 5× Lucky Ang Pao
       const PAMASKO_PRIZES = [
         {
           id: 'php50', amount: 50, spawnCount: 75, emoji: '🎄', name: '₱50 Pesos',
-          radius: 0.34, height: 0.08, slickness: 0.66,
+          radius: 0.34, height: 0.08, slickness: 0.08,
           congrats: 'Congrats! Nanalo ka ng ₱50 Pesos!',
           sub: '₱50 Pamasko Cash Prize',
           greeting: 'Maligayang Pasko! May aginaldo kang ₱50 Pesos! 🎄💵'
         },
         {
           id: 'php100', amount: 100, spawnCount: 50, emoji: '🎅', name: '₱100 Pesos',
-          radius: 0.34, height: 0.08, slickness: 0.72,
+          radius: 0.34, height: 0.08, slickness: 0.14,
           congrats: 'Congrats! Nanalo ka ng ₱100 Pesos!',
           sub: '₱100 Pamasko Cash Prize',
           greeting: 'Ho Ho Ho! Ang galing mo, may ₱100 Pesos na Pamasko ka! 🎅✨'
         },
         {
           id: 'php500', amount: 500, spawnCount: 10, emoji: '⭐', name: '₱500 Pesos',
-          radius: 0.34, height: 0.08, slickness: 0.84,
+          radius: 0.34, height: 0.08, slickness: 0.40, exactDropRate: 0.40,
           congrats: 'Congrats! Nanalo ka ng ₱500 Pesos!',
           sub: '₱500 Big Pamasko Cash Prize',
           greeting: 'GRABE!! Malaking Pamasko — nanalo ka ng ₱500 Pesos! ⭐🎁'
         },
         {
           id: 'php1000', amount: 1000, spawnCount: 5, emoji: '🎁', name: '₱1,000 Pesos',
-          isRare: true, radius: 0.33, height: 0.08, slickness: 0.90,
+          isRare: true, radius: 0.33, height: 0.08, slickness: 0.50, exactDropRate: 0.50,
           congrats: 'JACKPOT! Congrats, nanalo ka ng ₱1,000 Pesos!',
           sub: '₱1,000 Grand Pamasko Jackpot!',
           greeting: 'MERRY CHRISTMAS JACKPOT!! Nahuli mo ang ₱1,000 Pesos bill! 🎁❄️💙'
+        },
+        {
+          id: 'angpao', isAngPao: true, amount: 0, spawnCount: 5, emoji: '🧧', name: 'Lucky Ang Pao',
+          radius: 0.34, height: 0.08, slickness: 0.22,
+          congrats: 'Congrats! Nakakuha ka ng Lucky Ang Pao!',
+          sub: 'Random Pamasko Cash (₱100 – ₱2,000)',
+          greeting: 'SWERTE!! May random Pamasko cash sa loob ng Lucky Ang Pao mo! 🧧🎄✨'
         }
       ];
 
@@ -585,6 +615,7 @@
       const game = {
         unlockedIds: new Set((saved && saved.unlockedIds) || []),
         wonCounts: (saved && saved.wonCounts) || {},
+        angPaoTotal: (saved && typeof saved.angPaoTotal === 'number') ? saved.angPaoTotal : 0,
         prizes: PAMASKO_PRIZES.map(def => ({ ...def })),
         theme: (saved && CABINET_THEMES[saved.theme]) ? saved.theme : 'pasko',
         items: [],
@@ -626,6 +657,7 @@
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             unlockedIds: Array.from(game.unlockedIds),
             wonCounts: game.wonCounts,
+            angPaoTotal: game.angPaoTotal,
             theme: game.theme
           }));
         } catch (_) {}
@@ -814,6 +846,123 @@
         return tex;
       }
 
+      // Festive Red-and-Gold Lucky Ang Pao Envelope Texture
+      function makeAngPaoTex() {
+        const c = document.createElement('canvas');
+        c.width = 640;
+        c.height = 380;
+        const ctx = c.getContext('2d');
+        const w = c.width;
+        const h = c.height;
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.save();
+        drawRoundRect(ctx, 8, 8, w - 16, h - 16, 28);
+        ctx.clip();
+
+        // Rich lucky crimson-red silk gradient
+        const bgGrad = ctx.createLinearGradient(0, 0, w, h);
+        bgGrad.addColorStop(0.0, '#b91c1c');
+        bgGrad.addColorStop(0.5, '#dc2626');
+        bgGrad.addColorStop(1.0, '#991b1b');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Subtle lucky wave / firework shimmer rings
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.16)';
+        ctx.lineWidth = 3;
+        [75, 118, 165, 220].forEach(r => {
+          ctx.beginPath();
+          ctx.arc(w / 2, h / 2, r, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+
+        // Curved envelope flap at left side with gold trim
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(148, 0);
+        ctx.quadraticCurveTo(212, h / 2, 148, h);
+        ctx.lineTo(0, h);
+        ctx.closePath();
+        const flapGrad = ctx.createLinearGradient(0, 0, 195, 0);
+        flapGrad.addColorStop(0, '#991b1b');
+        flapGrad.addColorStop(1, '#ef4444');
+        ctx.fillStyle = flapGrad;
+        ctx.fill();
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 6;
+        ctx.stroke();
+
+        // Double gold metallic border
+        drawRoundRect(ctx, 14, 14, w - 28, h - 28, 22);
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 8;
+        ctx.stroke();
+
+        drawRoundRect(ctx, 26, 26, w - 52, h - 52, 16);
+        ctx.strokeStyle = 'rgba(254, 240, 138, 0.65)';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // Center embossed gold coin medallion
+        const cx = 360;
+        const cy = h / 2;
+        const coinGrad = ctx.createRadialGradient(cx - 18, cy - 18, 10, cx, cy, 88);
+        coinGrad.addColorStop(0, '#fef9c3');
+        coinGrad.addColorStop(0.55, '#facc15');
+        coinGrad.addColorStop(1, '#b45309');
+        ctx.fillStyle = coinGrad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 86, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 5;
+        ctx.stroke();
+
+        // Inner medallion ring
+        ctx.beginPath();
+        ctx.arc(cx, cy, 70, 0, Math.PI * 2);
+        ctx.strokeStyle = '#991b1b';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Lucky Chinese blessing character + Peso mystery label
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#7f1d1d';
+        ctx.font = '900 66px "Noto Sans JP", Inter, sans-serif';
+        ctx.fillText('福', cx, cy - 10);
+        ctx.font = '900 20px Inter, sans-serif';
+        ctx.fillText('₱ ???', cx, cy + 44);
+
+        // Top & Bottom Festive Labels
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = '#fef08a';
+        ctx.font = '900 24px Inter, sans-serif';
+        ctx.fillText('★ LUCKY ANG PAO ★', cx, 66);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 18px Inter, sans-serif';
+        ctx.fillText('RANDOM PAMASKO (₱100 – ₱2,000)', cx, h - 46);
+
+        // Sparkle accents on flap
+        ctx.fillStyle = '#fef08a';
+        ctx.font = '900 32px Inter, sans-serif';
+        ctx.fillText('✦', 82, 112);
+        ctx.fillText('✦', 94, h - 92);
+        ctx.font = '900 22px Inter, sans-serif';
+        ctx.fillText('PASKO', 86, h / 2 + 8);
+
+        ctx.restore();
+
+        billDataURLs.angpao = c.toDataURL('image/png');
+        const tex = new THREE.CanvasTexture(c);
+        tex.encoding = THREE.sRGBEncoding;
+        tex.anisotropy = 8;
+        tex.needsUpdate = true;
+        return tex;
+      }
+
       const textures = {
         php50: makePesoBillTex('php50', {
           outerStroke: '#7f1d1d',
@@ -858,7 +1007,8 @@
           darkText: '#0b3d59', subLabelColor: '#1d70b8',
           valueText: '1000', badgeText: '🦅 Philippine Eagle',
           hasWindow: true, windowStroke: '#1d6b99'
-        })
+        }),
+        angpao: makeAngPaoTex()
       };
 
       // =========================================================
@@ -1574,8 +1724,31 @@
         php1000: new THREE.MeshStandardMaterial({ map: textures.php1000, emissiveMap: textures.php1000, emissive: 0xffffff, emissiveIntensity: 0.24, transparent: true, alphaTest: 0.48, roughness: 0.72, metalness: 0.04, side: THREE.DoubleSide })
       };
 
+      // Distinct 3D crisp red-and-gold envelope geometry & materials for Ang Pao
+      const angPaoGeo = new THREE.BoxGeometry(0.62, 0.028, 0.37);
+      const angPaoEdgeMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.32, metalness: 0.65 });
+      const angPaoFaceMat = new THREE.MeshStandardMaterial({
+        map: textures.angpao,
+        emissiveMap: textures.angpao,
+        emissive: 0xffe4b5,
+        emissiveIntensity: 0.26,
+        roughness: 0.42,
+        metalness: 0.14
+      });
+      const angPaoMaterials = [
+        angPaoEdgeMat, angPaoEdgeMat,
+        angPaoFaceMat, angPaoFaceMat,
+        angPaoEdgeMat, angPaoEdgeMat
+      ];
+
       function buildCashMesh(id, variantIdx = 0) {
         const g = new THREE.Group();
+        if (id === 'angpao') {
+          const envMesh = new THREE.Mesh(angPaoGeo, angPaoMaterials);
+          envMesh.position.y = 0.014;
+          g.add(envMesh);
+          return g;
+        }
         const billMesh = new THREE.Mesh(
           billGeometries[variantIdx % billGeometries.length],
           billMaterials[id] || billMaterials.php50
@@ -1621,10 +1794,10 @@
           [deckList[i], deckList[j]] = [deckList[j], deckList[i]];
         }
 
-        // Put a few ₱500 / ₱1,000 bills higher in the stack so they're visibly tempting yet tricky to grab
+        // Put ₱500, ₱1,000, and Lucky Ang Pao envelopes higher in the stack so they're visibly tempting yet tricky to grab
         deckList.sort((a, b) => {
-          const wa = (a.amount >= 500 ? 0.52 : 0) + Math.random();
-          const wb = (b.amount >= 500 ? 0.52 : 0) + Math.random();
+          const wa = (a.isAngPao ? 0.68 : (a.amount >= 500 ? 0.52 : 0)) + Math.random();
+          const wb = (b.isAngPao ? 0.68 : (b.amount >= 500 ? 0.52 : 0)) + Math.random();
           return wa - wb;
         });
 
@@ -1868,9 +2041,9 @@
           if (it.won || it.held || isOverChute(it.x, it.z)) continue;
           const distXZ = Math.hypot(it.x - grabX, it.z - grabZ);
           const dy = Math.abs(it.y - grabY);
-          if (distXZ < 0.48 && dy < 0.52) {
+          if (distXZ < 0.58 && dy < 0.58) {
             candidates.push({ item: it, distXZ, score: it.y * 1.4 - distXZ * 1.15 });
-          } else if (distXZ < 0.72 && dy < 0.48) {
+          } else if (distXZ < 0.80 && dy < 0.52) {
             // Near-miss prong nudge pushes nearby bills subtly
             const nx = (it.x - grabX) / Math.max(0.08, distXZ);
             const nz = (it.z - grabZ) / Math.max(0.08, distXZ);
@@ -1884,22 +2057,32 @@
           return;
         }
 
-        // Prioritize topmost & most centered bills
+        // Prioritize topmost & most centered bills; claw can grab up to 5 bills maximum
         candidates.sort((a, b) => b.score - a.score);
-        const maxGrab = c.rimBonus ? 4 : 3;
+        const maxGrab = 5;
         const grabbed = [];
 
         for (let i = 0; i < candidates.length && grabbed.length < maxGrab; i++) {
           const { item, distXZ } = candidates[i];
-          const tightRadius = item.def.isRare ? 0.25 : (item.def.amount >= 500 ? 0.28 : 0.34);
-          const extraPenalty = grabbed.length * 0.04;
-          const effRadius = Math.max(0.14, tightRadius - extraPenalty + (c.rimBonus ? 0.04 : 0));
+          // Generous grab radius for ₱50 & ₱100; balanced precision for ₱500 & ₱1,000
+          const baseRadius =
+            item.def.amount === 50 ? 0.54 :
+            item.def.amount === 100 ? 0.50 :
+            item.def.amount === 500 ? 0.42 : 0.38;
+          const extraPenalty = grabbed.length * 0.025;
+          const effRadius = Math.max(0.24, baseRadius - extraPenalty + (c.rimBonus ? 0.05 : 0));
 
           if (distXZ <= effRadius) {
             const accuracy = 1 - (distXZ / effRadius);
-            // Tough real-arcade grip vs. slip calculation
-            let slipProb = item.def.slickness - accuracy * 0.34 - (c.rimBonus ? 0.08 : 0) + grabbed.length * 0.14;
-            slipProb = THREE.MathUtils.clamp(slipProb, 0.20, 0.92);
+            let slipProb;
+            if (typeof item.def.exactDropRate === 'number') {
+              // ₱500 = 60% win chance (40% drop), ₱1,000 = 50% drop chance
+              slipProb = item.def.exactDropRate;
+            } else {
+              // ₱50 and ₱100 are very easy to hold all the way to the prize chute
+              slipProb = item.def.slickness - accuracy * 0.08 - (c.rimBonus ? 0.04 : 0) + grabbed.length * 0.02;
+              slipProb = THREE.MathUtils.clamp(slipProb, 0.02, 0.18);
+            }
 
             item.held = true;
             item.vx = 0;
@@ -1908,12 +2091,13 @@
             item.slipQueued = Math.random() < slipProb;
             item.slipDelay = 0.45 + Math.random() * 1.35;
 
-            // Fan multi-grabbed bills naturally inside the lower prong pocket
+            // Fan up to 5 multi-grabbed bills neatly inside the lower prong pocket
             const fanIdx = grabbed.length;
-            item.holdOffsetX = (fanIdx - 0.5) * 0.045;
-            item.holdOffsetY = -0.50 - fanIdx * 0.025;
-            item.holdOffsetZ = (fanIdx % 2 === 0 ? 1 : -1) * 0.025;
-            item.holdRotZ = (fanIdx - 1) * 0.14;
+            const centered = fanIdx - 2;
+            item.holdOffsetX = centered * 0.032;
+            item.holdOffsetY = -0.49 - fanIdx * 0.018;
+            item.holdOffsetZ = (fanIdx % 2 === 0 ? 1 : -1) * 0.022;
+            item.holdRotZ = centered * 0.11;
             grabbed.push(item);
           }
         }
@@ -2254,42 +2438,63 @@
       // 10. COMBINED MULTI-WIN CELEBRATION, SHELF & RECEIPT PNG
       // =========================================================
       function queueBillWin(def) {
+        const wonAmount = def.isAngPao ? rollAngPaoMoney() : def.amount;
         game.unlockedIds.add(def.id);
         game.wonCounts[def.id] = (game.wonCounts[def.id] || 0) + 1;
+        if (def.isAngPao) {
+          game.angPaoTotal += wonAmount;
+          showFloatBadge(`🧧 ANG PAO! +₱${wonAmount.toLocaleString()}!`, '#fde047');
+        }
         saveGameState();
         updateHUD();
 
-        game.winBatch.push(def);
+        game.winBatch.push({ ...def, wonAmount });
         game.winBatchTimer = 0.55;
         game.lightShowTimer = 3.2;
         sfx.winFanfare();
         setSantaMood('celebrating', 3.4);
-        burstConfetti(55);
+        burstConfetti(def.isAngPao ? 85 : 55);
       }
 
       function showWinBatchModal(batch) {
         if (!batch || batch.length === 0) return;
-        const total = batch.reduce((sum, d) => sum + d.amount, 0);
-        const topBill = batch.slice().sort((a, b) => b.amount - a.amount)[0];
+        const total = batch.reduce((sum, d) => sum + d.wonAmount, 0);
+        const topPrize = batch.slice().sort((a, b) => (b.isAngPao ? 1 : 0) - (a.isAngPao ? 1 : 0) || b.wonAmount - a.wonAmount)[0];
 
-        document.getElementById('winBillPreview').src = billDataURLs[topBill.id];
+        document.getElementById('winBillPreview').src = billDataURLs[topPrize.id];
         if (batch.length === 1) {
-          document.getElementById('winTitle').textContent = topBill.congrats;
-          document.getElementById('winSub').textContent = topBill.sub;
-          document.getElementById('winGreeting').textContent = topBill.greeting;
+          if (topPrize.isAngPao) {
+            document.getElementById('winTitle').textContent = `🧧 ANG PAO OPENED! Nanalo ka ng ₱${topPrize.wonAmount.toLocaleString()} Pesos!`;
+            document.getElementById('winSub').textContent = `Lucky Ang Pao Random Cash: ₱${topPrize.wonAmount.toLocaleString()}`;
+            document.getElementById('winGreeting').textContent = topPrize.wonAmount >= 1000
+              ? `GRABE ANG SWERTE!! Jackpot Ang Pao na ₱${topPrize.wonAmount.toLocaleString()} Pesos! Maligayang Pasko! 🧧🔥🎅`
+              : `SWERTE!! May random ₱${topPrize.wonAmount.toLocaleString()} Pesos sa loob ng Lucky Ang Pao mo! 🧧🎄✨`;
+          } else {
+            document.getElementById('winTitle').textContent = topPrize.congrats;
+            document.getElementById('winSub').textContent = topPrize.sub;
+            document.getElementById('winGreeting').textContent = topPrize.greeting;
+          }
         } else {
           const tally = {};
-          batch.forEach(d => { tally[d.name] = (tally[d.name] || 0) + 1; });
+          batch.forEach(d => {
+            const label = d.isAngPao ? `🧧 Ang Pao (₱${d.wonAmount.toLocaleString()})` : d.name;
+            tally[label] = (tally[label] || 0) + 1;
+          });
           const breakdown = Object.entries(tally).map(([name, cnt]) => `${cnt}× ${name}`).join(' + ');
           document.getElementById('winTitle').textContent = `MULTI-WIN! Congrats, nanalo ka ng ₱${total.toLocaleString()} Pesos!`;
-          document.getElementById('winSub').textContent = `${batch.length} Bills sa 1 Try! (${breakdown})`;
+          document.getElementById('winSub').textContent = `${batch.length} Prizes sa 1 Try! (${breakdown})`;
           document.getElementById('winGreeting').textContent = 'GRABE ANG GALING!! Sabay-sabay na nahuli — Maligayang Pasko! 🎅🎄💸';
         }
         document.getElementById('winModal').classList.remove('hidden');
       }
 
+      function getPrizeSubtotal(p) {
+        if (p.isAngPao) return game.angPaoTotal;
+        return (game.wonCounts[p.id] || 0) * p.amount;
+      }
+
       function getTotalCashWon() {
-        return game.prizes.reduce((sum, p) => sum + (game.wonCounts[p.id] || 0) * p.amount, 0);
+        return game.prizes.reduce((sum, p) => sum + getPrizeSubtotal(p), 0);
       }
 
       function updateHUD() {
@@ -2301,13 +2506,14 @@
         const grid = document.getElementById('shelfGrid');
         grid.innerHTML = game.prizes.map(p => {
           const cnt = game.wonCounts[p.id] || 0;
+          const subtotal = getPrizeSubtotal(p);
           const unlocked = cnt > 0;
           return `
             <div class="p-3 rounded-2xl border ${unlocked ? 'bg-emerald-950/60 border-amber-400/50' : 'bg-white/[0.04] border-white/10 opacity-55'} flex flex-col items-center text-center">
               <img src="${billDataURLs[p.id]}" alt="${p.name}" class="w-full h-auto rounded-lg mb-2 ${unlocked ? '' : 'grayscale brightness-50'}" />
               <div class="font-cute font-bold text-sm text-white">${p.name}</div>
               <div class="text-[11px] font-bold ${unlocked ? 'text-emerald-300' : 'text-slate-400'} mt-0.5">
-                ${unlocked ? `Nakuha: ${cnt}× (₱${(cnt * p.amount).toLocaleString()})` : 'Hindi pa nahuhuli'}
+                ${unlocked ? `Nakuha: ${cnt}× (₱${subtotal.toLocaleString()})` : (p.isAngPao ? 'Random ₱100–₱2,000' : 'Hindi pa nahuhuli')}
               </div>
             </div>
           `;
@@ -2322,16 +2528,18 @@
         } else {
           list.innerHTML = entries.map(p => {
             const cnt = game.wonCounts[p.id];
+            const subtotal = getPrizeSubtotal(p);
+            const unitLabel = p.isAngPao ? `Lucky Envelope${cnt > 1 ? 's' : ''}` : `Paper Bill${cnt > 1 ? 's' : ''}`;
             return `
               <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-amber-50 border border-amber-200">
                 <div class="flex items-center gap-2.5 min-w-0">
                   <img src="${billDataURLs[p.id]}" alt="${p.name}" class="w-14 h-auto rounded shadow-sm shrink-0" />
                   <div class="leading-tight min-w-0">
                     <div class="font-bold text-xs text-red-950 truncate">${p.name}</div>
-                    <div class="text-[10px] font-semibold text-red-700/75">${cnt}× Paper Bill${cnt > 1 ? 's' : ''}</div>
+                    <div class="text-[10px] font-semibold text-red-700/75">${cnt}× ${unitLabel}</div>
                   </div>
                 </div>
-                <div class="font-cute font-bold text-sm text-emerald-700 shrink-0">₱${(cnt * p.amount).toLocaleString()}</div>
+                <div class="font-cute font-bold text-sm text-emerald-700 shrink-0">₱${subtotal.toLocaleString()}</div>
               </div>
             `;
           }).join('');
@@ -2388,13 +2596,14 @@
         } else {
           entries.forEach(p => {
             const cnt = game.wonCounts[p.id];
+            const subtotal = getPrizeSubtotal(p);
             ctx.textAlign = 'left';
             ctx.fillStyle = '#1e293b';
             ctx.font = '800 18px Inter, sans-serif';
             ctx.fillText(`${p.emoji} ${cnt}× ${p.name}`, 44, y);
             ctx.textAlign = 'right';
             ctx.fillStyle = '#047857';
-            ctx.fillText(`₱${(cnt * p.amount).toLocaleString()}`, rc.width - 44, y);
+            ctx.fillText(`₱${subtotal.toLocaleString()}`, rc.width - 44, y);
             y += 48;
           });
         }
@@ -2621,7 +2830,7 @@
         sfx.init();
         sfx.coinClink();
         spawnAllBills();
-        showFloatBadge('🔄 Inayos & Hinalo ang 140 Bills!', '#38bdf8');
+        showFloatBadge('🔄 Hinalo ang 140 Bills + 5 Ang Pao! 🧧', '#38bdf8');
       });
 
       document.getElementById('btnStartPlay').addEventListener('click', () => {
