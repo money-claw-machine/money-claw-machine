@@ -196,7 +196,9 @@
       </div>
       <div class="leading-tight min-w-0">
         <div class="flex items-center gap-1.5">
-          <h1 class="font-cute text-xs sm:text-sm font-bold tracking-wide text-amber-100 truncate">PAMASKO CATCHER 3D</h1>
+          <h1 class="font-cute text-xs sm:text-sm font-bold tracking-wide text-amber-100 whitespace-nowrap">
+            <span class="sm:hidden">PAMASKO</span><span class="hidden sm:inline">PAMASKO CATCHER 3D</span>
+          </h1>
           <span class="hidden md:inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-500/25 text-amber-200 border border-amber-300/45">
             Maligayang Pasko! 🎅❄️
           </span>
@@ -244,13 +246,13 @@
     <canvas id="fxCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-20"></canvas>
 
     <!-- Floating Camera View Pills (Front / Side / Corner) + 10s Digital LED Timer -->
-    <div class="absolute top-2.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
+    <div class="absolute top-2.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap">
       <div class="flex items-center gap-1">
         <button data-cam="front" class="cam-pill active px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-bold text-slate-200 cursor-pointer">FRONT</button>
         <button data-cam="side" class="cam-pill px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-bold text-slate-200 cursor-pointer">SIDE</button>
         <button data-cam="corner" class="cam-pill px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-bold text-slate-200 cursor-pointer">CORNER</button>
       </div>
-      <div id="hudTimer" class="led-timer px-3 py-1 rounded-full font-mono font-black text-xs sm:text-sm text-sky-300 tracking-wider">
+      <div id="hudTimer" class="led-timer px-2.5 sm:px-3 py-1 rounded-full font-mono font-black text-xs sm:text-sm text-sky-300 tracking-wider">
         10.0s
       </div>
     </div>
@@ -763,7 +765,7 @@
       const initTheme = CABINET_THEMES[game.theme] || CABINET_THEMES.pasko;
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(initTheme.bg);
-      scene.fog = new THREE.FogExp2(initTheme.bg, 0.042);
+      scene.fog = new THREE.FogExp2(initTheme.bg, 0.022);
 
       const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 60);
       camera.position.set(0, 2.55, 5.75);
@@ -1906,23 +1908,46 @@
       // =========================================================
       // 10. CAMERA PRESETS, DRAG-TO-PEEK & PAMASKO MODALS
       // =========================================================
-      const CAM_TARGETS = {
-        front:  { pos: new THREE.Vector3(0, 2.55, 5.75), look: new THREE.Vector3(0, 1.35, 0) },
-        side:   { pos: new THREE.Vector3(5.65, 2.55, 0.15), look: new THREE.Vector3(0, 1.32, 0) },
-        corner: { pos: new THREE.Vector3(4.25, 3.05, 4.35), look: new THREE.Vector3(0, 1.25, 0) }
+      // Responsive camera presets: automatically pull back on portrait mobile screens
+      // so the full cabinet width, claw, chute, garlands, and Parol stay in frame.
+      const CAM_CONFIGS = {
+        front:  { dirX: 0,     dirZ: 1,     minDist: 5.75, frontOff: 1.70, halfW: 2.38, baseY: 2.55, lookY: 1.35 },
+        side:   { dirX: 0.999, dirZ: 0.027, minDist: 5.65, frontOff: 2.15, halfW: 1.98, baseY: 2.55, lookY: 1.32 },
+        corner: { dirX: 0.699, dirZ: 0.715, minDist: 6.08, frontOff: 1.92, halfW: 2.58, baseY: 3.05, lookY: 1.25 }
       };
       const _desiredCamPos = new THREE.Vector3();
+      const _desiredLookAt = new THREE.Vector3();
+      const _camOffsetVec = new THREE.Vector3();
+      const _upAxis = new THREE.Vector3(0, 1, 0);
+
+      function computeResponsiveCam(presetKey, outPos, outLook) {
+        const cfg = CAM_CONFIGS[presetKey] || CAM_CONFIGS.front;
+        const aspect = Math.max(0.35, camera.aspect || 1);
+        const vTan = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
+        const hTan = vTan * aspect;
+
+        // Horizontal fit distance so left/right cabinet pillars and claw never crop off-screen
+        const neededDist = cfg.frontOff + cfg.halfW / Math.max(0.18, hTan);
+        const dist = Math.max(cfg.minDist, neededDist);
+        const extraDist = dist - cfg.minDist;
+
+        outPos.set(
+          cfg.dirX * dist,
+          cfg.baseY + extraDist * 0.24,
+          cfg.dirZ * dist
+        );
+        outLook.set(0, cfg.lookY + Math.min(0.45, extraDist * 0.11), 0);
+      }
 
       function updateCamera(dt) {
-        const preset = CAM_TARGETS[game.cameraPreset] || CAM_TARGETS.front;
-        _desiredCamPos.copy(preset.pos);
+        computeResponsiveCam(game.cameraPreset, _desiredCamPos, _desiredLookAt);
 
         // Apply subtle drag-to-peek orbit offset
         if (Math.abs(game.dragYaw) > 0.001 || Math.abs(game.dragPitch) > 0.001) {
-          const offset = _desiredCamPos.clone().sub(preset.look);
-          offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), game.dragYaw);
-          offset.y = Math.max(0.8, Math.min(4.8, offset.y + game.dragPitch * 2.2));
-          _desiredCamPos.copy(preset.look).add(offset);
+          _camOffsetVec.copy(_desiredCamPos).sub(_desiredLookAt);
+          _camOffsetVec.applyAxisAngle(_upAxis, game.dragYaw);
+          _camOffsetVec.y = Math.max(0.8, Math.min(5.6, _camOffsetVec.y + game.dragPitch * 2.2));
+          _desiredCamPos.copy(_desiredLookAt).add(_camOffsetVec);
         }
 
         // Apply physical glass-shake camera jolt if active
@@ -1934,7 +1959,7 @@
         }
 
         camera.position.lerp(_desiredCamPos, Math.min(1, dt * 8));
-        camera.lookAt(preset.look);
+        camera.lookAt(_desiredLookAt);
       }
 
       document.querySelectorAll('.cam-pill').forEach(btn => {
@@ -2264,7 +2289,10 @@
         const w = container.clientWidth;
         const h = container.clientHeight;
         if (!w || !h) return;
-        camera.aspect = w / h;
+        const aspect = w / h;
+        camera.aspect = aspect;
+        // Widen vertical FOV slightly on portrait mobile screens for natural framing
+        camera.fov = aspect < 0.95 ? Math.min(56, 42 + (0.95 - aspect) * 32) : 42;
         camera.updateProjectionMatrix();
         renderer.setSize(w, h);
         fxCanvas.width = w;
@@ -2291,6 +2319,9 @@
 
       window.onload = () => {
         handleResize();
+        computeResponsiveCam(game.cameraPreset, _desiredCamPos, _desiredLookAt);
+        camera.position.copy(_desiredCamPos);
+        camera.lookAt(_desiredLookAt);
         initSnowflakes2D();
         populate3DCash();
         updateAllHUD();
